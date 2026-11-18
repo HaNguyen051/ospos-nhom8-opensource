@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Prodaja',
     'sales_desc'                 => 'Procesi prodaje i povrata',
     'suppliers'                  => 'Dobavljači',
-    'suppliers_desc'             => 'Dodaj, ažuriraj, obriši ili traži dobavljače',
+    'suppliers_desc'             => 'Dodaj, ažuriraj, obriši ili traži dobavljače',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => '',
     'taxes_desc'                 => '',
     'timeclocks'                 => '',

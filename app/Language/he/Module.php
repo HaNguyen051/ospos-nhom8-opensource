@@ -39,7 +39,9 @@ return [
     'sales'                      => 'מכירות',
     'sales_desc'                 => 'תהליך מכירות והחזרות.',
     'suppliers'                  => 'ספקים',
-    'suppliers_desc'             => 'הוספה, עדכון, מחיקה וחיפוש ספקים.',
+    'suppliers_desc'             => 'הוספה, עדכון, מחיקה וחיפוש ספקים.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'מסים',
     'taxes_desc'                 => 'הגדרת מס מכירות.',
     'timeclocks'                 => '',

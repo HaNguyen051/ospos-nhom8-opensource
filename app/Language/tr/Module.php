@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Satış',
     'sales_desc'                 => 'Satış ve iade.',
     'suppliers'                  => 'Sağlayıcılar',
-    'suppliers_desc'             => 'Ekleme, değiştirme, silme ve arama.',
+    'suppliers_desc'             => 'Ekleme, değiştirme, silme ve arama.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'Vergiler',
     'taxes_desc'                 => 'Vergileri düzenle.',
     'timeclocks'                 => '',

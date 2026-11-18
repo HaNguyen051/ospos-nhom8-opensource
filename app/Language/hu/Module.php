@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Értékesítés',
     'sales_desc'                 => 'Termékek értékesítése és visszavétele',
     'suppliers'                  => 'Beszállítók',
-    'suppliers_desc'             => 'Beszállítók hozzáadása, módosítása, törlése és keresése',
+    'suppliers_desc'             => 'Beszállítók hozzáadása, módosítása, törlése és keresése',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => '',
     'taxes_desc'                 => '',
     'timeclocks'                 => '',

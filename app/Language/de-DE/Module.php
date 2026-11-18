@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Verkauf',
     'sales_desc'                 => 'Bearbeitung von Verkäufen und Retouren.',
     'suppliers'                  => 'Lieferanten',
-    'suppliers_desc'             => 'Hinzufügen, Ändern, Löschen und Suchen von Lieferanten.',
+    'suppliers_desc'             => 'Hinzufügen, Ändern, Löschen und Suchen von Lieferanten.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'Steuern',
     'taxes_desc'                 => 'Umsatzsteuer konfigurieren.',
     'timeclocks'                 => '',

@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Verkauf',
     'sales_desc'                 => 'Hinzufügen, Ändern, Löschen und Suchen',
     'suppliers'                  => 'Lieferanten',
-    'suppliers_desc'             => 'Hinzufügen, Ändern, Löschen und Suchen',
+    'suppliers_desc'             => 'Hinzufügen, Ändern, Löschen und Suchen',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => '',
     'taxes_desc'                 => '',
     'timeclocks'                 => '',

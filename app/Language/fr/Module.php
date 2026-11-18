@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Ventes',
     'sales_desc'                 => 'Ventes et chiffre d\'affaire.',
     'suppliers'                  => 'Fournisseurs',
-    'suppliers_desc'             => 'Ajouter, mettre à jour, supprimer et rechercher des fournisseurs.',
+    'suppliers_desc'             => 'Ajouter, mettre à jour, supprimer et rechercher des fournisseurs.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'Taxe',
     'taxes_desc'                 => 'Configurer les taxes de vente.',
     'timeclocks'                 => '',

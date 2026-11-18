@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Verkopen',
     'sales_desc'                 => 'Verkopen en retouren verwerken.',
     'suppliers'                  => 'Leveranciers',
-    'suppliers_desc'             => 'Leveranciers toevoegen, bijwerken, verwijderen en zoeken.',
+    'suppliers_desc'             => 'Leveranciers toevoegen, bijwerken, verwijderen en zoeken.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'Belastingen',
     'taxes_desc'                 => 'BTW configureren.',
     'timeclocks'                 => '',

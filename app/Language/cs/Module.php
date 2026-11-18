@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Prodej',
     'sales_desc'                 => 'Slouží ke prodeji a vrácení položek.',
     'suppliers'                  => 'Dodavatelé',
-    'suppliers_desc'             => 'Slouží k přidání, úpravání, mazání a hledání dodavatelů.',
+    'suppliers_desc'             => 'Slouží k přidání, úpravání, mazání a hledání dodavatelů.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'Daně',
     'taxes_desc'                 => 'Slouží pro nastavení DPH.',
     'timeclocks'                 => '',

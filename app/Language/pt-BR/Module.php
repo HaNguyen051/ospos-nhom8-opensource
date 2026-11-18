@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Vendas',
     'sales_desc'                 => 'Processar vendas e devoluções.',
     'suppliers'                  => 'Fornecedores',
-    'suppliers_desc'             => 'Adicionar,  atualizar,  excluir e Pesquisar fornecedores.',
+    'suppliers_desc'             => 'Adicionar,  atualizar,  excluir e Pesquisar fornecedores.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'Impostos',
     'taxes_desc'                 => 'Configurar impostos sobre vendas.',
     'timeclocks'                 => '',

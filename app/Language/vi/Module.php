@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Bán hàng',
     'sales_desc'                 => 'Xử lý Bán và Trả hàng.',
     'suppliers'                  => 'Nhà cung cấp',
-    'suppliers_desc'             => 'Thêm, Cập nhật, Xóa và Tìm kiếm Nhà cung cấp.',
+    'suppliers_desc'             => 'Thêm, Cập nhật, Xóa và Tìm kiếm Nhà cung cấp.',    'tables'                     => 'So d? b�n',
+    'tables_desc'                => 'So d? b�n tr?c quan, qu?n l� tr?ng th�i b�n.',
+
     'taxes'                      => 'Thuế',
     'taxes_desc'                 => 'Cấu hình Thuế bán hàng.',
     'timeclocks'                 => '',

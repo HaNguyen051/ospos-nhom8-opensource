@@ -39,7 +39,9 @@ return [
     'sales'                      => '',
     'sales_desc'                 => '',
     'suppliers'                  => '',
-    'suppliers_desc'             => '',
+    'suppliers_desc'             => '',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => '',
     'taxes_desc'                 => '',
     'timeclocks'                 => '',

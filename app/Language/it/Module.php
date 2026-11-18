@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Vendita',
     'sales_desc'                 => 'Elabora Vendite e Resi.',
     'suppliers'                  => 'Fornitori',
-    'suppliers_desc'             => 'Aggiungi, Aggiorna, Modifica, e Ricerca Fornitori.',
+    'suppliers_desc'             => 'Aggiungi, Aggiorna, Modifica, e Ricerca Fornitori.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'Imposte',
     'taxes_desc'                 => 'Configura Imposte.',
     'timeclocks'                 => '',

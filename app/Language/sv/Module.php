@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Försäljning',
     'sales_desc'                 => 'Process Försäljning och Returer.',
     'suppliers'                  => 'Leverantörer',
-    'suppliers_desc'             => 'Lägg till, uppdatera, ta bort och sök efter leverantörer.',
+    'suppliers_desc'             => 'Lägg till, uppdatera, ta bort och sök efter leverantörer.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'Skatter',
     'taxes_desc'                 => 'Konfigurera försäljningsskatter.',
     'timeclocks'                 => '',

@@ -39,7 +39,9 @@ return [
     'sales'                      => 'งานขาย',
     'sales_desc'                 => 'งานขาย และ รับคืน',
     'suppliers'                  => 'ผู้ผลิต',
-    'suppliers_desc'             => 'เพิ่ม, อัพเดท, ลบ, และค้นหา ผู้ผลิต',
+    'suppliers_desc'             => 'เพิ่ม, อัพเดท, ลบ, และค้นหา ผู้ผลิต',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'ภาษี',
     'taxes_desc'                 => 'กำหนดค่าภาษีขาย',
     'timeclocks'                 => '',

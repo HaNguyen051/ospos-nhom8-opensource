@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Mauzo',
     'sales_desc'                 => 'Shughulikia Mauzo na Marejesho.',
     'suppliers'                  => 'Wasambazaji',
-    'suppliers_desc'             => 'Ongeza, Sasisha, Futa, na Tafuta Wasambazaji.',
+    'suppliers_desc'             => 'Ongeza, Sasisha, Futa, na Tafuta Wasambazaji.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'Kodi',
     'taxes_desc'                 => 'Sanidi Kodi ya Mauzo.',
     'timeclocks'                 => '',

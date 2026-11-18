@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Kassa',
     'sales_desc'                 => 'Verwerk aankopen en retours.',
     'suppliers'                  => 'Leveranciers',
-    'suppliers_desc'             => 'Zoek, bewerk, verwijder en voeg leveranciers toe.',
+    'suppliers_desc'             => 'Zoek, bewerk, verwijder en voeg leveranciers toe.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'VAT',
     'taxes_desc'                 => 'Configureer VAT.',
     'timeclocks'                 => '',

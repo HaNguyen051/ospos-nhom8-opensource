@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Satışlar',
     'sales_desc'                 => 'Satış və qaytarma proseslərini həyata keçir.',
     'suppliers'                  => 'Təchizatçılar',
-    'suppliers_desc'             => 'Əlavə et, Yenilə, Sil və Təchizatçıları axtar.',
+    'suppliers_desc'             => 'Əlavə et, Yenilə, Sil və Təchizatçıları axtar.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'Vergilər',
     'taxes_desc'                 => 'Satış vergilərini tənzimlə.',
     'timeclocks'                 => 'İş Vaxtı Qeydiyyatı',

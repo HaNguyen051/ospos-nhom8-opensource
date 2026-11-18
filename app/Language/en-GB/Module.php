@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Sales',
     'sales_desc'                 => 'Process Sales and Returns.',
     'suppliers'                  => 'Suppliers',
-    'suppliers_desc'             => 'Add, Update, Delete, and Search Suppliers.',
+    'suppliers_desc'             => 'Add, Update, Delete, and Search Suppliers.',    'tables'                     => 'Floor Plan',
+    'tables_desc'                => 'Visual floor plan and table status management.',
+
     'taxes'                      => 'Taxes',
     'taxes_desc'                 => 'Configure Sales Taxes.',
     'timeclocks'                 => '',

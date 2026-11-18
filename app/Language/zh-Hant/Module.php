@@ -39,7 +39,9 @@ return [
     'sales'                      => '出貨',
     'sales_desc'                 => '出貨與退貨.',
     'suppliers'                  => '供應商',
-    'suppliers_desc'             => '添加，更新，刪除，搜索供應商.',
+    'suppliers_desc'             => '添加，更新，刪除，搜索供應商.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => '稅收',
     'taxes_desc'                 => '配置銷售稅。',
     'timeclocks'                 => '',

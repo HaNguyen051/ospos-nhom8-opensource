@@ -39,7 +39,9 @@ return [
     'sales'                      => 'Penjualan',
     'sales_desc'                 => 'Proses Penjualan dan Retur.',
     'suppliers'                  => 'Pemasok',
-    'suppliers_desc'             => 'Tambah, ubah, hapus dan cari Pemasok.',
+    'suppliers_desc'             => 'Tambah, ubah, hapus dan cari Pemasok.',    'tables'                     => '',
+    'tables_desc'                => '',
+
     'taxes'                      => 'Pajak',
     'taxes_desc'                 => 'Konfigurasi Pajak Penjualan.',
     'timeclocks'                 => '',

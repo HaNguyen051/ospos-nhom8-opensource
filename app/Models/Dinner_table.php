@@ -5,9 +5,6 @@ namespace App\Models;
 use CodeIgniter\Database\ResultInterface;
 use CodeIgniter\Model;
 
-/**
- * Dinner_table class
- */
 class Dinner_table extends Model
 {
     protected $table = 'dinner_tables';
@@ -17,148 +14,368 @@ class Dinner_table extends Model
     protected $allowedFields = [
         'name',
         'status',
-        'deleted'
+        'deleted',
+        'x_pos',
+        'y_pos',
+        'seats',
+        'shape',
+        'zone'
     ];
 
-    /**
-     * @param int $dinner_table_id
-     * @return bool
-     */
-    public function exists(int $dinner_table_id): bool
+    public function exists(int $dinnerTableId): bool
     {
-        $builder = $this->db->table('dinner_tables');
-        $builder->where('dinner_table_id', $dinner_table_id);
+        $builder = $this->db->table($this->table);
+        $builder->where('dinner_table_id', $dinnerTableId);
 
         return ($builder->get()->getNumRows() >= 1);
     }
 
-    /**
-     * @param array $table_data
-     * @param int $dinner_table_id
-     * @return bool
-     */
-    public function save_value(array $table_data, int $dinner_table_id): bool
+    public function save_value(array $tableData, int $dinnerTableId): bool
     {
-        $table_data_to_save = ['name' => $table_data['name'], 'deleted' => 0];
+        $tableDataToSave = ['name' => $tableData['name'], 'deleted' => 0];
 
-        $builder = $this->db->table('dinner_tables');
-        if (!$this->exists($dinner_table_id)) {
-            return $builder->insert($table_data_to_save);
+        $builder = $this->db->table($this->table);
+        if (!$this->exists($dinnerTableId)) {
+            return $builder->insert($tableDataToSave);
         }
 
-        $builder->where('dinner_table_id', $dinner_table_id);
+        $builder->where('dinner_table_id', $dinnerTableId);
 
-        return $builder->update($table_data_to_save);
+        return $builder->update($tableDataToSave);
     }
 
-    /**
-     * Get empty tables
-     */
-    public function get_empty_tables(?int $current_dinner_table_id): array
+    public function get_empty_tables(?int $currentDinnerTableId): array
     {
-        $builder = $this->db->table('dinner_tables');
+        $builder = $this->db->table($this->table);
         $builder->where('status', 0);
-        $builder->orWhere('dinner_table_id', $current_dinner_table_id);
+        $builder->orWhere('dinner_table_id', $currentDinnerTableId);
         $builder->where('deleted', 0);
 
-        $empty_tables = $builder->get()->getResultArray();
+        $emptyTables = $builder->get()->getResultArray();
 
-        $empty_tables_array = [];    // TODO: Variable names should not contain the name of the datatype.
-        foreach ($empty_tables as $empty_table) {
-            $empty_tables_array[$empty_table['dinner_table_id']] = $empty_table['name'];
+        $emptyTablesList = [];
+        foreach ($emptyTables as $emptyTable) {
+            $emptyTablesList[$emptyTable['dinner_table_id']] = $emptyTable['name'];
         }
 
-        return $empty_tables_array;
+        return $emptyTablesList;
     }
 
-    /**
-     * @param int $dinner_table_id
-     * @return string
-     */
-    public function get_name(?string $dinner_table_id): string
+    public function get_name(?string $dinnerTableId): string
     {
-        if (empty($dinner_table_id)) {
+        if (empty($dinnerTableId)) {
             return '';
-        } else {    // TODO: No need for this else statement.  Just put it's contents outside of the else since the if has a return in it.
-            $builder = $this->db->table('dinner_tables');
-            $builder->where('dinner_table_id', $dinner_table_id);
-
-            return $builder->get()->getRow()->name;
         }
+
+        $builder = $this->db->table($this->table);
+        $builder->where('dinner_table_id', $dinnerTableId);
+        $row = $builder->get()->getRow();
+
+        return $row !== null ? $row->name : '';
     }
 
-    /**
-     * @param int $dinner_table_id
-     * @return bool
-     */
-    public function is_occupied(int $dinner_table_id): bool
+    public function is_occupied(int $dinnerTableId): bool
     {
-        if (empty($dinner_table_id)) {
+        if (empty($dinnerTableId)) {
             return false;
-        } else {    // TODO: No need for this else statement.  Just put it's contents outside of the else since the if has a return in it.
-            $builder = $this->db->table('dinner_tables');
-            $builder->where('dinner_table_id', $dinner_table_id);
-
-            return ($builder->get()->getRow()->status == 1);    // TODO: === ?
         }
+
+        $builder = $this->db->table($this->table);
+        $builder->where('dinner_table_id', $dinnerTableId);
+        $row = $builder->get()->getRow();
+
+        return $row !== null && (int) $row->status === 1;
     }
 
-    /**
-     * @return ResultInterface
-     */
     public function get_all(): ResultInterface
     {
-        $builder = $this->db->table('dinner_tables');
+        $builder = $this->db->table($this->table);
         $builder->where('deleted', 0);
 
         return $builder->get();
     }
 
-    /**
-     * Deletes one dinner table
-     */
-    public function delete($dinner_table_id = null, bool $purge = false): bool
+    public function delete($dinnerTableId = null, bool $purge = false): bool
     {
-        $builder = $this->db->table('dinner_tables');
-        $builder->where('dinner_table_id', $dinner_table_id);
+        $builder = $this->db->table($this->table);
+        $builder->where('dinner_table_id', $dinnerTableId);
 
         return $builder->update(['deleted' => 1]);
     }
 
-    /**
-     * Occupy table
-     * Ignore the Delivery and Takeaway "tables".  They should never be occupied.
-     */
-    public function occupy(int $dinner_table_id): bool
+    public function occupy(int $dinnerTableId): bool
     {
-        if ($dinner_table_id > 2) {
-            $builder = $this->db->table('dinner_tables');
-            $builder->where('dinner_table_id', $dinner_table_id);
+        if ($dinnerTableId > 2) {
+            $builder = $this->db->table($this->table);
+            $builder->where('dinner_table_id', $dinnerTableId);
             return $builder->update(['status' => 1]);
-        } else {    // TODO: THIS ELSE STATEMENT ISN'T NEEDED.  JUST DO THE IF AND THEN RETURN true AFTER IT.
-            return true;
         }
+
+        return true;
     }
 
-    /**
-     * Release table
-     */
-    public function release(int $dinner_table_id): bool
+    public function release(int $dinnerTableId): bool
     {
-        if ($dinner_table_id > 2) {
-            $builder = $this->db->table('dinner_tables');
-            $builder->where('dinner_table_id', $dinner_table_id);
+        if ($dinnerTableId > 2) {
+            $builder = $this->db->table($this->table);
+            $builder->where('dinner_table_id', $dinnerTableId);
             return $builder->update(['status' => 0]);
-        } else {
-            return true;
         }
+
+        return true;
     }
 
-    /**
-     * Swap tables
-     */
-    public function swap_tables(int $release_dinner_table_id, int $occupy_dinner_table_id): bool
+    public function swap_tables(int $releaseDinnerTableId, int $occupyDinnerTableId): bool
     {
-        return $this->release($release_dinner_table_id) && $this->occupy($occupy_dinner_table_id);
+        return $this->release($releaseDinnerTableId) && $this->occupy($occupyDinnerTableId);
+    }
+
+    public function updatePosition(int $dinnerTableId, int $xPos, int $yPos): bool
+    {
+        $builder = $this->db->table($this->table);
+        $builder->where('dinner_table_id', $dinnerTableId);
+
+        return $builder->update([
+            'x_pos' => max(0, $xPos),
+            'y_pos' => max(0, $yPos),
+        ]);
+    }
+
+    public function getZones(): array
+    {
+        $builder = $this->db->table($this->table);
+        $builder->select('zone');
+        $builder->where('deleted', 0);
+        $builder->where('dinner_table_id >', 2);
+        $builder->groupBy('zone');
+        $builder->orderBy('zone', 'ASC');
+
+        $rows = $builder->get()->getResultArray();
+        $zones = [];
+        foreach ($rows as $row) {
+            $zoneName = !empty($row['zone']) ? trim($row['zone']) : 'Tầng 1';
+            if (!in_array($zoneName, $zones, true)) {
+                $zones[] = $zoneName;
+            }
+        }
+
+        if (empty($zones)) {
+            $zones[] = 'Tầng 1';
+        }
+
+        return $zones;
+    }
+
+    public function getActiveSuspendedSale(int $dinnerTableId): ?array
+    {
+        $builder = $this->db->table('sales');
+        $builder->select('sales.sale_id, sales.sale_time, sales.comment, sales.customer_id, sales.employee_id, '
+            . 'cust.first_name AS customer_first_name, cust.last_name AS customer_last_name, '
+            . 'emp.first_name AS employee_first_name, emp.last_name AS employee_last_name');
+        $builder->join('people AS cust', 'cust.person_id = sales.customer_id', 'left');
+        $builder->join('people AS emp', 'emp.person_id = sales.employee_id', 'left');
+        $builder->where('sales.dinner_table_id', $dinnerTableId);
+        $builder->where('sales.sale_status', SUSPENDED);
+        $builder->orderBy('sales.sale_id', 'DESC');
+        $sale = $builder->get(1)->getRowArray();
+
+        if ($sale === null) {
+            return null;
+        }
+
+        $itemsBuilder = $this->db->table('sales_items');
+        $itemsBuilder->select('sales_items.quantity_purchased, sales_items.item_unit_price, sales_items.discount_percent, items.name AS item_name');
+        $itemsBuilder->join('items', 'items.item_id = sales_items.item_id', 'left');
+        $itemsBuilder->where('sales_items.sale_id', $sale['sale_id']);
+        $itemsBuilder->orderBy('sales_items.line', 'ASC');
+        $saleItems = $itemsBuilder->get()->getResultArray();
+
+        $subtotal = 0.0;
+        $totalItems = 0;
+        $formattedItems = [];
+
+        foreach ($saleItems as $item) {
+            $qty = (float) $item['quantity_purchased'];
+            $price = (float) $item['item_unit_price'];
+            $discount = (float) $item['discount_percent'];
+            $lineTotal = $qty * $price * (1 - $discount / 100);
+
+            $subtotal += $lineTotal;
+            $totalItems += $qty;
+
+            $formattedItems[] = [
+                'name'       => $item['item_name'] ?? 'Món',
+                'quantity'   => $qty,
+                'unit_price' => $price,
+                'total'      => $lineTotal,
+            ];
+        }
+
+        $sale['items'] = $formattedItems;
+        $sale['subtotal'] = $subtotal;
+        $sale['total_items'] = $totalItems;
+
+        $saleTimestamp = strtotime($sale['sale_time']);
+        $minutesElapsed = max(0, (int) round((time() - $saleTimestamp) / 60));
+        if ($minutesElapsed < 60) {
+            $sale['elapsed_formatted'] = $minutesElapsed . ' phút';
+        } else {
+            $hours = intdiv($minutesElapsed, 60);
+            $mins = $minutesElapsed % 60;
+            $sale['elapsed_formatted'] = $hours . 'h ' . ($mins > 0 ? $mins . 'm' : '');
+        }
+
+        return $sale;
+    }
+
+    public function getActiveTablesWithSales(?string $zone = null): array
+    {
+        $builder = $this->db->table($this->table);
+        $builder->where('deleted', 0);
+        $builder->where('dinner_table_id >', 2);
+
+        if (!empty($zone) && $zone !== 'all') {
+            $builder->where('zone', $zone);
+        }
+
+        $builder->orderBy('zone', 'ASC');
+        $builder->orderBy('dinner_table_id', 'ASC');
+
+        $tables = $builder->get()->getResultArray();
+
+        $totalTables = count($tables);
+        $occupiedCount = 0;
+        $emptyCount = 0;
+
+        $processedTables = [];
+        foreach ($tables as $index => $table) {
+            $tableId = (int) $table['dinner_table_id'];
+            $status = (int) $table['status'];
+
+            $xPos = isset($table['x_pos']) ? (int) $table['x_pos'] : 0;
+            $yPos = isset($table['y_pos']) ? (int) $table['y_pos'] : 0;
+
+            if ($xPos === 0 && $yPos === 0) {
+                $col = $index % 4;
+                $row = intdiv($index, 4);
+                $xPos = 30 + $col * 220;
+                $yPos = 30 + $row * 180;
+            }
+
+            $seats = isset($table['seats']) ? (int) $table['seats'] : 4;
+            $shape = !empty($table['shape']) ? $table['shape'] : 'square';
+            $tableZone = !empty($table['zone']) ? $table['zone'] : 'Tầng 1';
+
+            $saleData = null;
+            if ($status === 1) {
+                $occupiedCount++;
+                $saleData = $this->getActiveSuspendedSale($tableId);
+            } else {
+                $emptyCount++;
+            }
+
+            $processedTables[] = [
+                'dinner_table_id' => $tableId,
+                'name'            => $table['name'],
+                'status'          => $status,
+                'x_pos'           => $xPos,
+                'y_pos'           => $yPos,
+                'seats'           => $seats,
+                'shape'           => $shape,
+                'zone'            => $tableZone,
+                'active_sale'     => $saleData,
+            ];
+        }
+
+        $occupancyRate = $totalTables > 0 ? (int) round(($occupiedCount / $totalTables) * 100) : 0;
+
+        return [
+            'tables' => $processedTables,
+            'stats'  => [
+                'total'          => $totalTables,
+                'occupied'       => $occupiedCount,
+                'empty'          => $emptyCount,
+                'occupancy_rate' => $occupancyRate,
+            ],
+        ];
+    }
+
+    public function getTableDetails(int $dinnerTableId): ?array
+    {
+        $builder = $this->db->table($this->table);
+        $builder->where('dinner_table_id', $dinnerTableId);
+        $builder->where('deleted', 0);
+        $table = $builder->get()->getRowArray();
+
+        if ($table === null) {
+            return null;
+        }
+
+        $table['active_sale'] = (int) $table['status'] === 1 ? $this->getActiveSuspendedSale($dinnerTableId) : null;
+
+        return $table;
+    }
+
+    public function saveTable(array $tableData, int $dinnerTableId = NEW_ENTRY): int|bool
+    {
+        $saveData = [
+            'name'    => $tableData['name'],
+            'seats'   => isset($tableData['seats']) ? (int) $tableData['seats'] : 4,
+            'shape'   => !empty($tableData['shape']) ? $tableData['shape'] : 'square',
+            'zone'    => !empty($tableData['zone']) ? trim($tableData['zone']) : 'Tầng 1',
+            'deleted' => 0,
+        ];
+
+        if (isset($tableData['x_pos'])) {
+            $saveData['x_pos'] = (int) $tableData['x_pos'];
+        }
+        if (isset($tableData['y_pos'])) {
+            $saveData['y_pos'] = (int) $tableData['y_pos'];
+        }
+
+        $builder = $this->db->table($this->table);
+
+        if ($dinnerTableId === NEW_ENTRY || $dinnerTableId <= 0 || !$this->exists($dinnerTableId)) {
+            $saveData['status'] = 0;
+            if ($builder->insert($saveData)) {
+                return (int) $this->db->insertID();
+            }
+            return false;
+        }
+
+        $builder->where('dinner_table_id', $dinnerTableId);
+        return $builder->update($saveData) ? $dinnerTableId : false;
+    }
+
+    public function changeStatus(int $dinnerTableId, int $status): bool
+    {
+        return $status === 1 ? $this->occupy($dinnerTableId) : $this->release($dinnerTableId);
+    }
+
+    public function autoArrangePositions(?string $zone = null): bool
+    {
+        $builder = $this->db->table($this->table);
+        $builder->where('deleted', 0);
+        $builder->where('dinner_table_id >', 2);
+
+        if (!empty($zone) && $zone !== 'all') {
+            $builder->where('zone', $zone);
+        }
+
+        $builder->orderBy('zone', 'ASC');
+        $builder->orderBy('dinner_table_id', 'ASC');
+
+        $tables = $builder->get()->getResultArray();
+
+        foreach ($tables as $index => $table) {
+            $col = $index % 4;
+            $row = intdiv($index, 4);
+            $xPos = 30 + $col * 220;
+            $yPos = 30 + $row * 180;
+
+            $this->updatePosition((int) $table['dinner_table_id'], $xPos, $yPos);
+        }
+
+        return true;
     }
 }

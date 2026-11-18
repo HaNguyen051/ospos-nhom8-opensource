@@ -80,6 +80,11 @@ helper('url');
                     <li class="pull-left">
                         <?= form_dropdown('dinner_table', $empty_tables, $selected_table, ['onchange' => "$('#mode_form').submit();", 'class' => 'selectpicker show-menu-arrow', 'data-style' => 'btn-default btn-sm', 'data-width' => 'fit']) ?>
                     </li>
+                    <li class="pull-left" style="margin-left: 4px;">
+                        <a href="<?= site_url('tables') ?>" class="btn btn-default btn-sm" title="<?= lang('Tables.tables') ?>">
+                            <span class="glyphicon glyphicon-th"></span> <?= lang('Tables.tables') ?>
+                        </a>
+                    </li>
                 <?php } ?>
                 <?php if (count($stock_locations) > 1) { ?>
                     <li class="pull-left">
