@@ -4,7 +4,9 @@ namespace App\Database\Seeds;
 
 use App\Models\Appconfig;
 use App\Models\Employee;
+use App\Models\Inventory;
 use App\Models\Item;
+use App\Models\Item_quantity;
 use CodeIgniter\Database\Seeder;
 use Config\OSPOS;
 use RuntimeException;
@@ -92,9 +94,9 @@ class CafeDemoSeeder extends Seeder
     {
         $this->seedSettings();
         $this->seedTables();
-        $this->seedMenu();
         $this->seedEmployee(self::CASHIER_USERNAME, 'Thu ngân', self::CASHIER_GRANTS);
-        $this->seedEmployee(self::MANAGER_USERNAME, 'Quản lý', self::MANAGER_GRANTS);
+        $managerId = $this->seedEmployee(self::MANAGER_USERNAME, 'Quản lý', self::MANAGER_GRANTS);
+        $this->seedMenu($managerId);
 
         config(OSPOS::class)->update_settings();
     }
@@ -149,7 +151,7 @@ class CafeDemoSeeder extends Seeder
         }
     }
 
-    private function seedMenu(): void
+    private function seedMenu(int $employeeId): void
     {
         $item = model(Item::class);
 
@@ -170,6 +172,7 @@ class CafeDemoSeeder extends Seeder
 
                 if ($existing !== null) {
                     $item->save_value($itemData, (int) $existing->item_id);
+                    $this->seedStockRows((int) $existing->item_id, $employeeId);
 
                     continue;
                 }
@@ -189,11 +192,41 @@ class CafeDemoSeeder extends Seeder
                 if (! $item->save_value($itemData)) {
                     throw new RuntimeException("CafeDemoSeeder: unable to create menu item {$name}.");
                 }
+
+                $this->seedStockRows((int) $itemData['item_id'], $employeeId);
             }
         }
     }
 
-    private function seedEmployee(string $username, string $firstName, array $grants): void
+    /**
+     * The Items list only shows items that have a quantity row per stock location and an inventory
+     * entry, which Items::postSave() creates for items added through the UI.
+     */
+    private function seedStockRows(int $itemId, int $employeeId): void
+    {
+        $itemQuantity = model(Item_quantity::class);
+        $inventory    = model(Inventory::class);
+
+        foreach ($this->db->table('stock_locations')->where('deleted', 0)->get()->getResultArray() as $location) {
+            $locationId = (int) $location['location_id'];
+
+            if ($itemQuantity->exists($itemId, $locationId)) {
+                continue;
+            }
+
+            $itemQuantity->save_value(['item_id' => $itemId, 'location_id' => $locationId, 'quantity' => 0], $itemId, $locationId);
+            $inventory->insert([
+                'trans_date'      => date('Y-m-d H:i:s'),
+                'trans_items'     => $itemId,
+                'trans_user'      => $employeeId,
+                'trans_location'  => $locationId,
+                'trans_comment'   => lang('Items.manually_editing_of_quantity'),
+                'trans_inventory' => 0,
+            ], false);
+        }
+    }
+
+    private function seedEmployee(string $username, string $firstName, array $grants): int
     {
         $existing = $this->db->table('employees')->where('username', $username)->get()->getRow();
 
@@ -214,7 +247,7 @@ class CafeDemoSeeder extends Seeder
                 throw new RuntimeException("CafeDemoSeeder: unable to update the permissions of {$username}.");
             }
 
-            return;
+            return $personId;
         }
 
         $personData = [
@@ -243,5 +276,7 @@ class CafeDemoSeeder extends Seeder
         if (! model(Employee::class)->save_employee($personData, $employeeData, $grants, NEW_ENTRY)) {
             throw new RuntimeException("CafeDemoSeeder: unable to create the {$username} account (is DISALLOW_GRANT_CHANGE set?).");
         }
+
+        return (int) $personData['person_id'];
     }
 }

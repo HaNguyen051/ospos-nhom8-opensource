@@ -4,6 +4,7 @@ namespace Tests\Database\Seeds;
 
 use App\Database\Seeds\CafeDemoSeeder;
 use App\Models\Employee;
+use App\Models\Item;
 use App\Models\Module;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
@@ -91,6 +92,31 @@ class CafeDemoSeederTest extends CIUnitTestCase
                 $this->assertSame($category, $row->category);
                 $this->assertEquals($price, $row->unit_price);
                 $this->assertEquals(HAS_NO_STOCK, $row->stock_type);
+            }
+        }
+    }
+
+    public function testRun_MenuItemsAppearInItemsList(): void
+    {
+        $this->runSeeder();
+
+        $filters = [
+            'start_date'        => '2010-01-01',
+            'end_date'          => date('Y-m-d', strtotime('+1 day')),
+            'stock_location_id' => 1,
+            'empty_upc'         => false,
+            'low_inventory'     => false,
+            'is_serialized'     => false,
+            'no_description'    => false,
+            'search_custom'     => false,
+            'is_deleted'        => false,
+            'temporary'         => false,
+            'definition_ids'    => [],
+        ];
+
+        foreach (CafeDemoSeeder::MENU as $menuItems) {
+            foreach (array_keys($menuItems) as $name) {
+                $this->assertSame(1, model(Item::class)->get_found_rows($name, $filters), "{$name} is missing from the Items list");
             }
         }
     }
