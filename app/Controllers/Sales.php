@@ -1301,6 +1301,11 @@ class Sales extends Secure_Controller
         return $data;
     }
 
+    private function currentSaleId(): int
+    {
+        return (int) ($this->session->get('sale_id') ?? NEW_ENTRY);
+    }
+
     /**
      * @param array $data
      * @return void
@@ -1839,6 +1844,137 @@ class Sales extends Secure_Controller
         $this->change_register_mode($this->sale_lib->getSaleType());
 
         return $this->reload();
+    }
+
+    /**
+     * Content of the move / merge table modal. Used in app/Views/sales/register.php
+     *
+     * @noinspection PhpUnused
+     */
+    public function getTableActions(): string
+    {
+        $currentTableId  = $this->sale_lib->get_dinner_table();
+        $currentSaleId   = $this->currentSaleId();
+        $canUseSuspended = $this->employee->has_grant('reports_sales', $this->session->get('person_id'));
+
+        $availableTables = [];
+        foreach ($this->dinner_table->get_all()->getResultArray() as $table) {
+            $tableId = (int) $table['dinner_table_id'];
+
+            if ($tableId !== $currentTableId && $this->dinner_table->isAvailable($tableId)) {
+                $availableTables[$tableId] = $table['name'];
+            }
+        }
+
+        $suspendedOrders = [];
+        if ($canUseSuspended) {
+            foreach ($this->sale->get_all_suspended(NEW_ENTRY) as $suspendedSale) {
+                $saleId = (int) $suspendedSale['sale_id'];
+
+                if ($saleId !== $currentSaleId) {
+                    $suspendedOrders[$saleId] = lang('Sales.table_order_label', [
+                        'order' => $suspendedSale['doc_id'],
+                        'table' => $this->dinner_table->get_name($suspendedSale['dinner_table_id']),
+                    ]);
+                }
+            }
+        }
+
+        return view('sales/table_actions', [
+            'currentTableName' => $this->dinner_table->get_name($currentTableId),
+            'availableTables'  => $availableTables,
+            'suspendedOrders'  => $suspendedOrders,
+            'canUseSuspended'  => $canUseSuspended,
+        ]);
+    }
+
+    /**
+     * Moves the current cart or a suspended order to an available table.
+     * An empty source_sale_id means the current cart. Used in app/Views/sales/table_actions.php
+     *
+     * @noinspection PhpUnused
+     */
+    public function postMoveTable(): ResponseInterface|string
+    {
+        if (! $this->config['dinner_table_enable']) {
+            return $this->reload(['error' => lang('Sales.move_table_failed')]);
+        }
+
+        $sourceSaleId     = (int) $this->request->getPost('source_sale_id', FILTER_SANITIZE_NUMBER_INT);
+        $targetTableId    = (int) $this->request->getPost('target_table_id', FILTER_SANITIZE_NUMBER_INT);
+        $currentSaleId    = $this->currentSaleId();
+        $currentTableId   = $this->sale_lib->get_dinner_table();
+        $movesCurrentCart = $sourceSaleId <= 0 || $sourceSaleId === $currentSaleId;
+
+        if (! $movesCurrentCart && ! $this->employee->has_grant('reports_sales', $this->session->get('person_id'))) {
+            return $this->response->setStatusCode(403)
+                ->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
+        }
+
+        if ($movesCurrentCart) {
+            $moved = $currentSaleId > 0 && $this->sale->getSaleStatus($currentSaleId) === SUSPENDED
+                ? $this->sale->moveSuspendedSaleToTable($currentSaleId, $targetTableId)
+                : $targetTableId !== $currentTableId && $this->dinner_table->isAvailable($targetTableId);
+
+            if ($moved) {
+                $this->sale_lib->set_dinner_table($targetTableId);
+            }
+        } else {
+            $targetHoldsCurrentCart = $targetTableId === $currentTableId && $targetTableId > Dinner_table::SHARED_TABLE_MAX_ID;
+            $moved                  = ! $targetHoldsCurrentCart && $this->sale->moveSuspendedSaleToTable($sourceSaleId, $targetTableId);
+        }
+
+        if (! $moved) {
+            return $this->reload(['error' => lang('Sales.move_table_failed')]);
+        }
+
+        return $this->reload([
+            'success' => lang('Sales.move_table_success', ['table' => $this->dinner_table->get_name((string) $targetTableId)]),
+        ]);
+    }
+
+    /**
+     * Merges a suspended order (another table) into the current cart and frees that table.
+     * Used in app/Views/sales/table_actions.php
+     *
+     * @noinspection PhpUnused
+     */
+    public function postMergeTable(): ResponseInterface|string
+    {
+        if (! $this->employee->has_grant('reports_sales', $this->session->get('person_id'))) {
+            return $this->response->setStatusCode(403)
+                ->setJSON(['success' => false, 'message' => lang('Sales.not_authorized')]);
+        }
+
+        $sourceSaleId = (int) $this->request->getPost('source_sale_id', FILTER_SANITIZE_NUMBER_INT);
+
+        if (
+            ! $this->config['dinner_table_enable']
+            || $sourceSaleId <= 0
+            || $sourceSaleId === $this->currentSaleId()
+            || $this->sale->getSaleStatus($sourceSaleId) !== SUSPENDED
+        ) {
+            return $this->reload(['error' => lang('Sales.merge_table_failed')]);
+        }
+
+        $sourceTableName     = $this->dinner_table->get_name($this->sale->get_dinner_table($sourceSaleId));
+        $cartBeforeMerge     = $this->sale_lib->get_cart();
+        $paymentsBeforeMerge = $this->sale_lib->getPayments();
+        $commentBeforeMerge  = $this->sale_lib->get_comment();
+
+        $this->sale_lib->mergeSuspendedSale($sourceSaleId);
+
+        if (! $this->sale->delete_suspended_sale($sourceSaleId)) {
+            $this->sale_lib->set_cart($cartBeforeMerge);
+            $this->sale_lib->setPayments($paymentsBeforeMerge);
+            $this->sale_lib->set_comment($commentBeforeMerge);
+
+            return $this->reload(['error' => lang('Sales.merge_table_failed')]);
+        }
+
+        return $this->reload([
+            'success' => lang('Sales.merge_table_success', ['table' => $sourceTableName]),
+        ]);
     }
 
     /**

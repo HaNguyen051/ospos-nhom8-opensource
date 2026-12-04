@@ -80,6 +80,12 @@ helper('url');
                     <li class="pull-left">
                         <?= form_dropdown('dinner_table', $empty_tables, $selected_table, ['onchange' => "$('#mode_form').submit();", 'class' => 'selectpicker show-menu-arrow', 'data-style' => 'btn-default btn-sm', 'data-width' => 'fit']) ?>
                     </li>
+                    <li class="pull-left">
+                        <button type="button" class="btn btn-default btn-sm modal-dlg" id="show_table_actions_button" data-href="<?= esc("$controller_name/tableActions") ?>"
+                            title="<?= lang(ucfirst($controller_name) . '.move_merge_table') ?>">
+                            <span class="glyphicon glyphicon-transfer">&nbsp;</span><?= lang(ucfirst($controller_name) . '.move_merge_table') ?>
+                        </button>
+                    </li>
                 <?php } ?>
                 <?php if (count($stock_locations) > 1) { ?>
                     <li class="pull-left">

@@ -10,6 +10,8 @@ use CodeIgniter\Model;
  */
 class Dinner_table extends Model
 {
+    public const SHARED_TABLE_MAX_ID = 2;
+
     protected $table = 'dinner_tables';
     protected $primaryKey = 'dinner_table_id';
     protected $useAutoIncrement = true;
@@ -160,5 +162,24 @@ class Dinner_table extends Model
     public function swap_tables(int $release_dinner_table_id, int $occupy_dinner_table_id): bool
     {
         return $this->release($release_dinner_table_id) && $this->occupy($occupy_dinner_table_id);
+    }
+
+    /**
+     * A table can receive an order when it exists, is not deleted and is either free or one of the
+     * shared Delivery/Take Away "tables", which are never marked as occupied.
+     */
+    public function isAvailable(int $dinnerTableId): bool
+    {
+        $table = $this->db->table('dinner_tables')
+            ->where('dinner_table_id', $dinnerTableId)
+            ->where('deleted', 0)
+            ->get()
+            ->getRow();
+
+        if ($table === null) {
+            return false;
+        }
+
+        return $dinnerTableId <= self::SHARED_TABLE_MAX_ID || (int) $table->status === 0;
     }
 }

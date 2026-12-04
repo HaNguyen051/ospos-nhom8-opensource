@@ -6,6 +6,7 @@ use App\Models\Sale;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Tests\Support\DatabaseBootstrapTrait;
+use Tests\Support\DinnerTableFixtureTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\FailedQueryConnectionTrait;
 use Tests\Support\ItemFixtureTrait;
@@ -19,6 +20,7 @@ class SaleTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
+    use DinnerTableFixtureTrait;
     use EmployeeFixtureTrait;
     use FailedQueryConnectionTrait;
     use ItemFixtureTrait;
@@ -439,5 +441,61 @@ class SaleTest extends CIUnitTestCase
         $this->assertSame([], $model->get_all_suspended());
         $this->assertSame([], $model->get_all_suspended(NEW_ENTRY));
         $this->assertSame([], $model->get_all_suspended(123));
+    }
+
+    public function testMoveSuspendedSaleToTable_ReleasesSourceAndOccupiesTarget(): void
+    {
+        $employeeId = $this->createEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $sourceTableId = $this->createDinnerTable();
+        $targetTableId = $this->createDinnerTable();
+        $saleId = $this->createSuspendedSaleAtTable($employeeId, $sourceTableId, [$itemId => '1']);
+
+        $result = model(Sale::class)->moveSuspendedSaleToTable($saleId, $targetTableId);
+
+        $this->assertTrue($result);
+        $this->assertSame($targetTableId, (int) $this->getSaleRow($saleId)->dinner_table_id);
+        $this->assertSame(0, $this->getDinnerTableStatus($sourceTableId));
+        $this->assertSame(1, $this->getDinnerTableStatus($targetTableId));
+    }
+
+    public function testMoveSuspendedSaleToTable_RejectsOccupiedTarget(): void
+    {
+        $employeeId = $this->createEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $sourceTableId = $this->createDinnerTable();
+        $targetTableId = $this->createDinnerTable();
+        $saleId = $this->createSuspendedSaleAtTable($employeeId, $sourceTableId, [$itemId => '1']);
+        $this->createSuspendedSaleAtTable($employeeId, $targetTableId, [$itemId => '1']);
+
+        $result = model(Sale::class)->moveSuspendedSaleToTable($saleId, $targetTableId);
+
+        $this->assertFalse($result);
+        $this->assertSame($sourceTableId, (int) $this->getSaleRow($saleId)->dinner_table_id);
+        $this->assertSame(1, $this->getDinnerTableStatus($sourceTableId));
+    }
+
+    public function testMoveSuspendedSaleToTable_RejectsSameTable(): void
+    {
+        $employeeId = $this->createEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $tableId = $this->createDinnerTable();
+        $saleId = $this->createSuspendedSaleAtTable($employeeId, $tableId, [$itemId => '1']);
+
+        $this->assertFalse(model(Sale::class)->moveSuspendedSaleToTable($saleId, $tableId));
+        $this->assertSame(1, $this->getDinnerTableStatus($tableId));
+    }
+
+    public function testMoveSuspendedSaleToTable_RejectsNonSuspendedSale(): void
+    {
+        $employeeId = $this->createEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $sourceTableId = $this->createDinnerTable();
+        $targetTableId = $this->createDinnerTable();
+        $saleId = $this->createSuspendedSaleAtTable($employeeId, $sourceTableId, [$itemId => '1']);
+        model(Sale::class)->update_sale_status($saleId, COMPLETED);
+
+        $this->assertFalse(model(Sale::class)->moveSuspendedSaleToTable($saleId, $targetTableId));
+        $this->assertSame(0, $this->getDinnerTableStatus($targetTableId));
     }
 }
