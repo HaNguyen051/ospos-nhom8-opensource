@@ -40,3 +40,11 @@ $routes->add('reports/specific_customers', 'Reports::specific_customer_input');
 $routes->add('reports/specific_employees', 'Reports::specific_employee_input');
 $routes->add('reports/specific_discounts', 'Reports::specific_discount_input');
 $routes->add('reports/specific_suppliers', 'Reports::specific_supplier_input');
+
+// Cafe POS: signed receipts.
+$routes->get('cafe-receipts', 'CafeReceipts::ledger');
+$routes->post('cafe-receipts/issue/(:num)', 'CafeReceipts::issue/$1');
+$routes->get('cafe-receipts/view/(:segment)', 'CafeReceipts::detail/$1');
+$routes->post('cafe-receipts/reprint/(:segment)', 'CafeReceipts::reprint/$1');
+$routes->get('cafe-receipts/print/(:segment)', 'CafeReceipts::printCopy/$1');
+$routes->get('cafe-receipts/verify/([a-f0-9]{40})', 'CafeReceiptVerify::show/$1');
