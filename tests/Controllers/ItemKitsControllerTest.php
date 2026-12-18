@@ -102,11 +102,8 @@ class ItemKitsControllerTest extends CIUnitTestCase
         $itemKitId = $this->createItemKit();
         $this->loginAsAdmin();
 
-        // <svg onload=alert(document.domain)> URL-encoded three times.
-        // The framework's router decodes this twice before routing; the controller used to apply
-        // a third urldecode(), turning the remaining %3C.../%3E into a live <svg onload=...> tag.
-        // With that urldecode() removed, the value must stay percent-encoded text and never
-        // become a raw '<' in the response.
+        // CodeIgniter 4.7.7 preserves nested encoding when routing. The
+        // barcode must display the once-decoded ID with no extra decoding.
         $payload = $itemKitId . '%25253Csvg%252520onload%25253Dalert%252528document.domain%252529%25253E';
 
         $response = $this->get('/item_kits/generateBarcodes/' . $payload);
@@ -114,7 +111,7 @@ class ItemKitsControllerTest extends CIUnitTestCase
 
         $body = $response->getBody();
         $this->assertStringNotContainsString('<svg onload', $body);
-        $this->assertStringContainsString('%3Csvg', $body);
+        $this->assertStringContainsString('KIT ' . rawurldecode($payload), $body);
     }
 
     public function testGenerateBarcodesWorksForPlainItemKitId(): void

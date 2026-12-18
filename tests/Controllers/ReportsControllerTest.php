@@ -2,6 +2,7 @@
 
 namespace Tests\Controllers;
 
+use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
@@ -10,15 +11,8 @@ use Config\OSPOS;
 use Tests\Support\DatabaseBootstrapTrait;
 
 /**
- * Regression tests for the reports permission bypass
- *
- * Reports::__construct() previously derived the report method name from
- * $request->getUri()->getSegment(2), which CodeIgniter decodes once, while
- * the router decodes the same path a second time before dispatch. Encoding
- * the report name's underscore as %255F meant the constructor saw no
- * underscore, skipped the has_grant() check entirely, and the router still
- * dispatched to the real (double-decoded) method — letting any authenticated
- * employee read reports they had no grant for.
+ * Normal report requests must enforce grants. CodeIgniter 4.7.7 also
+ * rejects non-canonical paths before dispatching the Reports controller.
  */
 class ReportsControllerTest extends CIUnitTestCase
 {
@@ -117,13 +111,6 @@ class ReportsControllerTest extends CIUnitTestCase
         $this->assertStringContainsString('no_access', $response->getRedirectUrl());
     }
 
-    /**
-     * Regression test for the double-URL-encoding bypass itself: replacing
-     * the underscore with %255F must not change the outcome versus the
-     * plain request in testNonAdminWithoutReportGrantIsDeniedSummaryCustomers().
-     *
-     * @return void
-     */
     public function testDoubleEncodedUnderscoreCannotBypassSummaryCustomersGrantCheck(): void
     {
         $nonAdminId = $this->createNonAdminEmployee([
@@ -133,18 +120,25 @@ class ReportsControllerTest extends CIUnitTestCase
         ]);
         $this->loginAs($nonAdminId);
 
-        $response = $this->get('/reports/summary%255Fcustomers');
+        $this->expectException(PageNotFoundException::class);
+        $this->get('/reports/summary%255Fcustomers');
+    }
+
+    public function testDetailedSales_DeniesEmployeeWithoutSalesGrant(): void
+    {
+        $this->loginAs($this->createNonAdminEmployee([
+            'grants' => [
+                ['permission_id' => 'reports', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
+        ]));
+
+        $response = $this->get('/reports/detailed_sales');
 
         $response->assertRedirect();
         $this->assertStringContainsString('no_access', $response->getRedirectUrl());
     }
 
-    /**
-     * Same bypass attempt against a different report prefix, to confirm the
-     * fix isn't narrowly specific to the summary_ prefix's regex path.
-     *
-     * @return void
-     */
     public function testDoubleEncodedUnderscoreCannotBypassDetailedSalesGrantCheck(): void
     {
         $nonAdminId = $this->createNonAdminEmployee([
@@ -154,10 +148,8 @@ class ReportsControllerTest extends CIUnitTestCase
         ]);
         $this->loginAs($nonAdminId);
 
-        $response = $this->get('/reports/detailed%255Fsales');
-
-        $response->assertRedirect();
-        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+        $this->expectException(PageNotFoundException::class);
+        $this->get('/reports/detailed%255Fsales');
     }
 
     /**
