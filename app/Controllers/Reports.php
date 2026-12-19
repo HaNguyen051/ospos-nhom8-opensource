@@ -173,6 +173,67 @@ class Reports extends Secure_Controller
     }
 
     /**
+     * Cafe sales report combining daily revenue and best-selling items.
+     * @param string $start_date
+     * @param string $end_date
+     * @param string $sale_type
+     * @param string $location_id
+     * @return string
+     */
+    public function summary_cafe_sales(string $start_date, string $end_date, string $sale_type, string $location_id = 'all'): string
+    {
+        $this->clearCache();
+
+        $inputs = [
+            'start_date'  => $start_date,
+            'end_date'    => $end_date,
+            'sale_type'   => $sale_type,
+            'location_id' => $location_id,
+        ];
+
+        $dailySales = $this->summary_sales->getData($inputs);
+        $salesSummary = $this->summary_sales->getSummaryData($inputs);
+        $itemSales = $this->summary_items->getData($inputs);
+
+        usort($itemSales, static function (array $left, array $right): int {
+            $quantityComparison = (float) $right['quantity_purchased'] <=> (float) $left['quantity_purchased'];
+
+            return $quantityComparison !== 0 ? $quantityComparison : strcasecmp($left['name'], $right['name']);
+        });
+
+        $dailyData = [];
+        foreach ($dailySales as $row) {
+            $dailyData[] = [
+                'sale_date' => to_date(strtotime($row['sale_date'])),
+                'sales'     => to_quantity_decimals($row['sales']),
+                'quantity'  => to_quantity_decimals($row['quantity_purchased']),
+                'subtotal'  => to_currency($row['subtotal']),
+                'tax'       => to_currency_tax($row['tax']),
+                'total'     => to_currency($row['total']),
+            ];
+        }
+
+        $bestSellingItems = [];
+
+        foreach (array_slice($itemSales, 0, 10) as $row) {
+            $bestSellingItems[] = [
+                'item_name' => $row['name'],
+                'category'  => $row['category'],
+                'quantity'  => to_quantity_decimals($row['quantity_purchased']),
+                'total'     => to_currency($row['total']),
+            ];
+        }
+
+        return view('reports/cafe_sales_summary', [
+            'title'              => lang('Reports.sales_summary_report'),
+            'subtitle'           => $this->_get_subtitle_report(['start_date' => $start_date, 'end_date' => $end_date]),
+            'daily_data'         => $dailyData,
+            'sales_summary'      => $salesSummary,
+            'best_selling_items' => $bestSellingItems,
+        ]);
+    }
+
+    /**
      * Summary Categories report.
      * @param string $start_date
      * @param string $end_date

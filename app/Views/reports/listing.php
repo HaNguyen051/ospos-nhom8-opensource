@@ -61,6 +61,12 @@ if (isset($error)) {
                 <?php
                     }
                 }
+                if (in_array('reports_sales', $permission_ids, true)) {
+                    $cafe_sales_label = lang('Reports.revenue') . ' + ' . lang('Reports.items');
+                ?>
+                    <a class="list-group-item" href="<?= esc(site_url('reports/summary_cafe_sales')) ?>"><?= esc($cafe_sales_label) ?></a>
+                <?php
+                }
                 ?>
             </div>
         </div>
