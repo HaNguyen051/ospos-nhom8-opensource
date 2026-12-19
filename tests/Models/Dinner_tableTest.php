@@ -7,6 +7,7 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use Config\Database;
 use Tests\Support\DatabaseBootstrapTrait;
+use Tests\Support\DinnerTableFixtureTrait;
 
 /**
  * @internal
@@ -15,6 +16,7 @@ final class Dinner_tableTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
+    use DinnerTableFixtureTrait;
 
     protected $migrate     = true;
     protected $migrateOnce = true;
@@ -123,5 +125,43 @@ final class Dinner_tableTest extends CIUnitTestCase
     public function testAutoArrangePositionsArrangesTables(): void
     {
         $this->assertTrue($this->dinnerTable->autoArrangePositions('all'));
+    }
+
+    public function testIsAvailableAcceptsFreeTable(): void
+    {
+        $tableId = $this->createDinnerTable();
+
+        $this->assertTrue($this->dinnerTable->isAvailable($tableId));
+    }
+
+    public function testIsAvailableRejectsOccupiedTable(): void
+    {
+        $tableId = $this->createDinnerTable(occupied: true);
+
+        $this->assertFalse($this->dinnerTable->isAvailable($tableId));
+    }
+
+    public function testIsAvailableRejectsDeletedTable(): void
+    {
+        $tableId = $this->createDinnerTable(deleted: true);
+
+        $this->assertFalse($this->dinnerTable->isAvailable($tableId));
+    }
+
+    public function testIsAvailableRejectsUnknownTable(): void
+    {
+        $this->assertFalse($this->dinnerTable->isAvailable(999999));
+    }
+
+    public function testIsAvailableAcceptsSharedTakeAwayTableEvenWhenFlaggedOccupied(): void
+    {
+        $tables = Database::connect()->table('dinner_tables');
+        $tables->where('dinner_table_id', Dinner_table::SHARED_TABLE_MAX_ID)->update(['status' => 1]);
+
+        try {
+            $this->assertTrue($this->dinnerTable->isAvailable(Dinner_table::SHARED_TABLE_MAX_ID));
+        } finally {
+            $tables->where('dinner_table_id', Dinner_table::SHARED_TABLE_MAX_ID)->update(['status' => 0]);
+        }
     }
 }

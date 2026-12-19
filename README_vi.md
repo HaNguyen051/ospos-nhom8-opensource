@@ -95,14 +95,39 @@ docker exec ospos_dev php spark migrate --all
 
 Lệnh này tạo 39 bảng và tài khoản `admin`.
 
-**Bước 6. Mở http://localhost:8080**
+**Bước 6. Dựng sẵn quán cà phê mẫu**
 
-| Mục | Giá trị |
-| --- | --- |
-| Username | `admin` |
-| Password | `pointofsale` |
+```powershell
+docker exec ospos_dev php spark db:seed CafeDemoSeeder
+```
 
-Đây là tài khoản mặc định. Chỉ dùng trên máy mình. Nếu đưa lên mạng thì phải đổi mật khẩu.
+Lệnh này biến OSPOS thành một quán cà phê dùng được ngay:
+
+- Giao diện tiếng Việt, giá tiền VNĐ (`25.000 đ`), múi giờ Việt Nam, không tính thuế.
+- Bật chức năng bàn, tạo `Bàn 1` đến `Bàn 10`.
+- Menu 15 món, chia nhóm: Cà phê, Trà, Sinh tố - Nước ép, Đồ ăn nhẹ, Khác.
+- Hai tài khoản theo vai trò (xem bảng dưới).
+
+Chạy lại bao nhiêu lần cũng được: món, bàn, tài khoản đã có thì chỉ cập nhật, không tạo trùng và không xóa gì. Tên quán chỉ đổi thành "Quán Cà Phê Demo" khi đang là tên mặc định của OSPOS. Mã nguồn: `app/Database/Seeds/CafeDemoSeeder.php`.
+
+**Bước 7. Mở http://localhost:8080 và đăng nhập**
+
+| Tài khoản | Mật khẩu | Dùng cho | Thấy những gì |
+| --- | --- | --- | --- |
+| `thungan` | `pointofsale` | Thu ngân | Chỉ **Bán hàng**: gọi món, lưu bàn, mở bàn, chuyển / gộp bàn, thanh toán |
+| `quanly` | `pointofsale` | Quản lý quán | Bán hàng, Hàng hóa (menu), Báo cáo, Chi phí, Tiền mặt |
+| `admin` | `pointofsale` | Cấu hình hệ thống | Tất cả, kể cả Văn phòng → Cấu hình |
+
+Người mới nên đăng nhập bằng `thungan` trước để thấy luồng bán hàng của quán, không bị rối bởi các module khác.
+
+Đây là các tài khoản mặc định. Chỉ dùng trên máy mình. Nếu đưa lên mạng thì phải đổi mật khẩu.
+
+**Thử nhanh luồng của quán** (tài khoản `thungan`):
+
+1. Bán hàng → ô **Bàn** chọn `Bàn 1` → gõ tên món (vd. `Bạc xỉu`) → bấm **Tạm hoãn** để lưu bàn.
+2. Làm tương tự cho `Bàn 2`.
+3. Bấm **Chuyển / Gộp bàn** để chuyển đơn sang bàn trống hoặc gộp đơn của bàn khác vào giỏ hiện tại.
+4. **Đơn hàng tạm hoãn** → **Hủy tạm hoãn** để mở lại một bàn, rồi thanh toán.
 
 ### 3.3. Dùng hằng ngày
 

@@ -1335,6 +1335,43 @@ class Sale extends Model
     }
 
     /**
+     * Moves a suspended sale to another available table, releasing the table it occupied before.
+     */
+    public function moveSuspendedSaleToTable(int $saleId, int $targetTableId): bool
+    {
+        if ($saleId <= 0 || $this->getSaleStatus($saleId) !== SUSPENDED) {
+            return false;
+        }
+
+        $dinnerTable   = model(Dinner_table::class);
+        $sourceTableId = $this->get_dinner_table($saleId);
+
+        if ($sourceTableId !== null && (int) $sourceTableId === $targetTableId) {
+            return false;
+        }
+
+        if (! $dinnerTable->isAvailable($targetTableId)) {
+            return false;
+        }
+
+        $this->db->transStart();
+
+        $this->db->table('sales')
+            ->where('sale_id', $saleId)
+            ->update(['dinner_table_id' => $targetTableId]);
+
+        if ($sourceTableId !== null) {
+            $dinnerTable->release((int) $sourceTableId);
+        }
+
+        $dinnerTable->occupy($targetTableId);
+
+        $this->db->transComplete();
+
+        return $this->db->transStatus();
+    }
+
+    /**
      * This clears the sales detail for a given sale_id before the detail is re-saved.
      * This allows us to reuse the same sale_id
      */

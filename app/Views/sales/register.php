@@ -85,6 +85,12 @@ helper('url');
                             <span class="glyphicon glyphicon-th"></span> <?= lang('Tables.tables') ?>
                         </a>
                     </li>
+                    <li class="pull-left">
+                        <button type="button" class="btn btn-default btn-sm modal-dlg" id="show_table_actions_button" data-href="<?= esc("{$controller_name}/tableActions") ?>"
+                            title="<?= lang(ucfirst($controller_name) . '.move_merge_table') ?>">
+                            <span class="glyphicon glyphicon-transfer">&nbsp;</span><?= lang(ucfirst($controller_name) . '.move_merge_table') ?>
+                        </button>
+                    </li>
                 <?php } ?>
                 <?php if (count($stock_locations) > 1) { ?>
                     <li class="pull-left">

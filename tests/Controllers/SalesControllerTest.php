@@ -6,9 +6,11 @@ use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Config\Services;
+use App\Models\Dinner_table;
 use App\Models\Employee;
 use Config\Database;
 use Tests\Support\DatabaseBootstrapTrait;
+use Tests\Support\DinnerTableFixtureTrait;
 use Tests\Support\ItemFixtureTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\SaleFixtureTrait;
@@ -29,6 +31,7 @@ class SalesControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
+    use DinnerTableFixtureTrait;
     use FeatureTestTrait;
     use ItemFixtureTrait;
     use EmployeeFixtureTrait;
@@ -49,6 +52,8 @@ class SalesControllerTest extends CIUnitTestCase
 
     protected function tearDown(): void
     {
+        $this->setDinnerTablesEnabled(false);
+
         parent::tearDown();
     }
 
@@ -721,5 +726,192 @@ class SalesControllerTest extends CIUnitTestCase
         $cart = Services::session()->get('sales_cart');
         $this->assertNotEmpty($cart);
         $this->assertNotSame($itemId, array_values($cart)[0]['item_id']);
+    }
+
+    public function testGetTableActions_ListsFreeTablesAndOtherSuspendedOrders(): void
+    {
+        $this->setDinnerTablesEnabled(true);
+        $employeeId = $this->createReportsSalesEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $freeTableId = $this->createDinnerTable();
+        $busyTableId = $this->createDinnerTable();
+        $this->createSuspendedSaleAtTable($employeeId, $busyTableId, [$itemId => '1']);
+        $dinnerTable = model(Dinner_table::class);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/sales/tableActions');
+
+        $response->assertStatus(200);
+        $body = $response->getBody();
+        $this->assertStringContainsString('move_table_form', $body);
+        $this->assertStringContainsString('merge_table_form', $body);
+        $this->assertMatchesRegularExpression('/<option value="' . $freeTableId . '"/', $body);
+        $this->assertDoesNotMatchRegularExpression('/name="target_table_id".*<option value="' . $busyTableId . '"/s', $body);
+        $this->assertStringContainsString(esc($dinnerTable->get_name((string) $busyTableId)), $body);
+    }
+
+    public function testPostMoveTable_MovesSuspendedOrderToFreeTable(): void
+    {
+        $this->setDinnerTablesEnabled(true);
+        $employeeId = $this->createReportsSalesEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $sourceTableId = $this->createDinnerTable();
+        $targetTableId = $this->createDinnerTable();
+        $saleId = $this->createSuspendedSaleAtTable($employeeId, $sourceTableId, [$itemId => '1']);
+        $this->loginAs($employeeId);
+
+        $response = $this->post('/sales/moveTable', [
+            'source_sale_id'  => (string) $saleId,
+            'target_table_id' => (string) $targetTableId,
+        ]);
+
+        $response->assertStatus(200);
+        $this->assertSame($targetTableId, (int) $this->getSaleRow($saleId)->dinner_table_id);
+        $this->assertSame(0, $this->getDinnerTableStatus($sourceTableId));
+        $this->assertSame(1, $this->getDinnerTableStatus($targetTableId));
+    }
+
+    public function testPostMoveTable_RejectsOccupiedTargetTable(): void
+    {
+        $this->setDinnerTablesEnabled(true);
+        $employeeId = $this->createReportsSalesEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $sourceTableId = $this->createDinnerTable();
+        $targetTableId = $this->createDinnerTable();
+        $saleId = $this->createSuspendedSaleAtTable($employeeId, $sourceTableId, [$itemId => '1']);
+        $this->createSuspendedSaleAtTable($employeeId, $targetTableId, [$itemId => '1']);
+        $this->loginAs($employeeId);
+
+        $response = $this->post('/sales/moveTable', [
+            'source_sale_id'  => (string) $saleId,
+            'target_table_id' => (string) $targetTableId,
+        ]);
+
+        $this->assertStringContainsString(lang('Sales.move_table_failed'), $response->getBody());
+        $this->assertSame($sourceTableId, (int) $this->getSaleRow($saleId)->dinner_table_id);
+        $this->assertSame(1, $this->getDinnerTableStatus($sourceTableId));
+    }
+
+    public function testPostMoveTable_MovesCurrentCartToFreeTable(): void
+    {
+        $this->setDinnerTablesEnabled(true);
+        $employeeId = $this->createCashierEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $sourceTableId = $this->createDinnerTable();
+        $targetTableId = $this->createDinnerTable();
+        $this->loginAs($employeeId);
+        $this->seedCartLine(1, '5.00', $itemId);
+        $this->withSession(array_merge($this->session, ['sale_id' => NEW_ENTRY, 'dinner_table' => $sourceTableId]));
+
+        $this->post('/sales/moveTable', [
+            'source_sale_id'  => '',
+            'target_table_id' => (string) $targetTableId,
+        ]);
+
+        $this->assertSame($targetTableId, Services::session()->get('dinner_table'));
+        $this->assertArrayHasKey(1, Services::session()->get('sales_cart'));
+    }
+
+    public function testPostMoveTable_RejectsSuspendedOrderWithoutReportsSalesGrant(): void
+    {
+        $this->setDinnerTablesEnabled(true);
+        $ownerId = $this->createReportsSalesEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $sourceTableId = $this->createDinnerTable();
+        $targetTableId = $this->createDinnerTable();
+        $saleId = $this->createSuspendedSaleAtTable($ownerId, $sourceTableId, [$itemId => '1']);
+        $this->loginAs($this->createCashierEmployee());
+
+        $response = $this->post('/sales/moveTable', [
+            'source_sale_id'  => (string) $saleId,
+            'target_table_id' => (string) $targetTableId,
+        ]);
+
+        $response->assertStatus(403);
+        $this->assertSame($sourceTableId, (int) $this->getSaleRow($saleId)->dinner_table_id);
+    }
+
+    public function testPostMergeTable_MergesOrderIntoCurrentCartAndFreesItsTable(): void
+    {
+        $this->setDinnerTablesEnabled(true);
+        $employeeId = $this->createReportsSalesEmployee();
+        $sharedItemId = $this->createTestItem(HAS_NO_STOCK);
+        $otherItemId = $this->createTestItem(HAS_NO_STOCK);
+        $currentTableId = $this->createDinnerTable();
+        $sourceTableId = $this->createDinnerTable();
+        $saleId = $this->createSuspendedSaleAtTable($employeeId, $sourceTableId, [$sharedItemId => '2', $otherItemId => '1'], 'it da');
+        $this->loginAs($employeeId);
+        $this->seedCartLine(1, '5.00', $sharedItemId);
+        $this->withSession(array_merge($this->session, ['sale_id' => NEW_ENTRY, 'dinner_table' => $currentTableId]));
+
+        $response = $this->post('/sales/mergeTable', [
+            'source_sale_id' => (string) $saleId,
+        ]);
+
+        $response->assertStatus(200);
+        $cart = array_values(Services::session()->get('sales_cart'));
+        $quantities = array_column($cart, 'quantity', 'item_id');
+        $this->assertCount(2, $cart);
+        $this->assertEquals(3, $quantities[$sharedItemId]);
+        $this->assertEquals(1, $quantities[$otherItemId]);
+        $this->assertSame('it da', Services::session()->get('sales_comment'));
+        $this->assertSame($currentTableId, Services::session()->get('dinner_table'));
+        $this->assertEquals(CANCELED, $this->getSaleRow($saleId)->sale_status);
+        $this->assertSame(0, $this->getDinnerTableStatus($sourceTableId));
+    }
+
+    public function testPostMergeTable_RejectsNonSuspendedSaleWithoutChangingCart(): void
+    {
+        $this->setDinnerTablesEnabled(true);
+        $employeeId = $this->createReportsSalesEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $completedSaleId = $this->createSale($employeeId);
+        $this->loginAs($employeeId);
+        $this->seedCartLine(1, '5.00', $itemId);
+
+        $response = $this->post('/sales/mergeTable', [
+            'source_sale_id' => (string) $completedSaleId,
+        ]);
+
+        $this->assertStringContainsString(lang('Sales.merge_table_failed'), $response->getBody());
+        $cart = Services::session()->get('sales_cart');
+        $this->assertCount(1, $cart);
+        $this->assertEquals(1, $cart[1]['quantity']);
+    }
+
+    public function testPostMergeTable_RejectsCurrentSale(): void
+    {
+        $this->setDinnerTablesEnabled(true);
+        $employeeId = $this->createReportsSalesEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $tableId = $this->createDinnerTable();
+        $saleId = $this->createSuspendedSaleAtTable($employeeId, $tableId, [$itemId => '1']);
+        $this->loginAs($employeeId);
+        $this->seedCartLine(1, '5.00', $itemId);
+        $this->withSession(array_merge($this->session, ['sale_id' => $saleId, 'dinner_table' => $tableId]));
+
+        $this->post('/sales/mergeTable', [
+            'source_sale_id' => (string) $saleId,
+        ]);
+
+        $this->assertEquals(SUSPENDED, $this->getSaleRow($saleId)->sale_status);
+        $this->assertSame(1, $this->getDinnerTableStatus($tableId));
+    }
+
+    public function testPostMergeTable_RejectsEmployeeWithoutReportsSalesGrant(): void
+    {
+        $this->setDinnerTablesEnabled(true);
+        $ownerId = $this->createReportsSalesEmployee();
+        $itemId = $this->createTestItem(HAS_NO_STOCK);
+        $tableId = $this->createDinnerTable();
+        $saleId = $this->createSuspendedSaleAtTable($ownerId, $tableId, [$itemId => '1']);
+        $this->loginAs($this->createCashierEmployee());
+
+        $response = $this->post('/sales/mergeTable', [
+            'source_sale_id' => (string) $saleId,
+        ]);
+
+        $response->assertStatus(403);
+        $this->assertEquals(SUSPENDED, $this->getSaleRow($saleId)->sale_status);
     }
 }

@@ -110,7 +110,8 @@ class Sale_lib
 
     private const ALLOWED_RECEIPT_TEMPLATES = [
         'receipt_default',
-        'receipt_short'
+        'receipt_short',
+        'receipt_cafe'
     ];
 
     public function get_invoice_type_options(): array
@@ -1406,6 +1407,38 @@ class Sale_lib
         $this->set_comment($this->sale->get_comment($sale_id));
         $this->set_dinner_table($this->sale->get_dinner_table($sale_id));
         $this->session->set('sale_id', $sale_id);
+    }
+
+    /**
+     * Appends the lines, payments and comment of a suspended sale to the current cart without
+     * replacing it. add_item() already sums the quantity when the same item is in the cart.
+     * Returns the number of sale lines that were merged.
+     */
+    public function mergeSuspendedSale(int $saleId): int
+    {
+        $mergedLines = 0;
+
+        foreach ($this->sale->get_sale_items_ordered($saleId)->getResult() as $row) {
+            $itemId   = (string) $row->item_id;
+            $discount = (string) $row->discount;
+
+            if ($this->add_item($itemId, (int) $row->item_location, (string) $row->quantity_purchased, $discount, (int) $row->discount_type, PRICE_MODE_STANDARD, null, null, (string) $row->item_unit_price, $row->description, $row->serialnumber, $saleId, true, (bool) $row->print_option)) {
+                $mergedLines++;
+            }
+        }
+
+        foreach ($this->sale->getSalePayments($saleId)->getResult() as $row) {
+            $this->addPayment($row->payment_type, (string) $row->payment_amount, $row->reference_code ?? null, (int) $row->cash_adjustment);
+        }
+
+        $sourceComment = trim((string) $this->sale->get_comment($saleId));
+
+        if ($sourceComment !== '') {
+            $currentComment = trim($this->get_comment());
+            $this->set_comment($currentComment === '' ? $sourceComment : "{$currentComment}; {$sourceComment}");
+        }
+
+        return $mergedLines;
     }
 
     /**
