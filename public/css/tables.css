@@ -1,0 +1,417 @@
+/* Visual Floor Plan (Sơ đồ bàn trực quan) Styles */
+
+.tables-header-bar {
+    background: #ffffff;
+    border: 1px solid #e1e8ed;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+}
+
+.tables-title-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.tables-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tables-stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #f1f3f5;
+    color: #495057;
+    border: 1px solid #dee2e6;
+}
+
+.stat-pill.stat-total {
+    background: #edf2f7;
+    color: #2b6cb0;
+    border-color: #cbd5e0;
+}
+
+.stat-pill.stat-empty {
+    background: #e6fffa;
+    color: #234e52;
+    border-color: #b2f5ea;
+}
+
+.stat-pill.stat-empty .stat-dot {
+    background-color: #38a169;
+}
+
+.stat-pill.stat-occupied {
+    background: #fff5f5;
+    color: #742a2a;
+    border-color: #fed7d7;
+}
+
+.stat-pill.stat-occupied .stat-dot {
+    background-color: #e53e3e;
+}
+
+.stat-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.stat-dot.pulse {
+    box-shadow: 0 0 0 0 rgba(229, 62, 62, 0.7);
+    animation: pulse-red 1.8s infinite;
+}
+
+@keyframes pulse-red {
+    0% {
+        box-shadow: 0 0 0 0 rgba(229, 62, 62, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 6px rgba(229, 62, 62, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(229, 62, 62, 0);
+    }
+}
+
+.tables-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f0f3f6;
+}
+
+.zone-nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.zone-tab {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4a5568;
+    background: #edf2f7;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+}
+
+.zone-tab:hover {
+    background: #e2e8f0;
+    color: #2d3748;
+    text-decoration: none;
+}
+
+.zone-tab.active {
+    background: #2b6cb0;
+    color: #ffffff;
+    border-color: #2b6cb0;
+    box-shadow: 0 2px 4px rgba(43, 108, 176, 0.25);
+}
+
+.action-buttons-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Floor Plan Canvas */
+.floor-plan-wrapper {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #dcdfe6;
+    border-radius: 8px;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.02);
+    overflow: auto;
+    min-height: 620px;
+    margin-bottom: 24px;
+}
+
+.floor-plan-canvas {
+    position: relative;
+    width: 100%;
+    min-width: 1050px;
+    min-height: 680px;
+    background-color: #fafbfc;
+    background-image:
+        linear-gradient(rgba(220, 224, 230, 0.4) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(220, 224, 230, 0.4) 1px, transparent 1px);
+    background-size: 20px 20px;
+    padding: 20px;
+}
+
+/* Arrange Mode Notice */
+.arrange-banner {
+    display: none;
+    position: sticky;
+    top: 10px;
+    left: 20px;
+    right: 20px;
+    z-index: 50;
+    background: #ebf8ff;
+    border: 1px solid #90cdf4;
+    color: #2b6cb0;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+/* Table Cards */
+.table-card {
+    position: absolute;
+    width: 180px;
+    min-height: 140px;
+    background: #ffffff;
+    border-radius: 10px;
+    border: 2px solid #d2d6dc;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 10;
+}
+
+.table-card:hover {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+}
+
+/* Status: Empty / Available */
+.table-card.status-empty {
+    border-color: #27ae60;
+    background: #ffffff;
+}
+
+.table-card.status-empty .table-card-header {
+    background: #27ae60;
+    color: #ffffff;
+}
+
+.table-card.status-empty:hover {
+    border-color: #219653;
+}
+
+/* Status: Occupied / Có khách */
+.table-card.status-occupied {
+    border-color: #e74c3c;
+    background: #fffdfd;
+    box-shadow: 0 4px 10px rgba(231, 76, 60, 0.15);
+}
+
+.table-card.status-occupied .table-card-header {
+    background: #e74c3c;
+    color: #ffffff;
+}
+
+.table-card.status-occupied:hover {
+    border-color: #c0392b;
+    box-shadow: 0 8px 18px rgba(231, 76, 60, 0.22);
+}
+
+/* Table Shapes */
+.table-card.shape-circle {
+    border-radius: 50%;
+    width: 160px;
+    height: 160px;
+    min-height: 160px;
+    justify-content: center;
+    text-align: center;
+}
+
+.table-card.shape-circle .table-card-header {
+    border-radius: 50% 50% 0 0;
+    padding-top: 14px;
+}
+
+.table-card.shape-rectangle {
+    width: 220px;
+    min-height: 140px;
+}
+
+/* Table Card Internals */
+.table-card-header {
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.table-card-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.table-card-seats {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+.table-card-body {
+    padding: 10px 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+}
+
+.table-status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 12px;
+    margin-bottom: 4px;
+    align-self: center;
+}
+
+.table-card.status-empty .table-status-badge {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.table-card.status-occupied .table-status-badge {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.table-occupied-info {
+    font-size: 12px;
+    color: #4a5568;
+    line-height: 1.35;
+}
+
+.table-occupied-time {
+    color: #718096;
+    font-size: 11px;
+}
+
+.table-occupied-items {
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.table-occupied-total {
+    font-size: 13px;
+    font-weight: 700;
+    color: #c53030;
+    margin-top: 2px;
+}
+
+.table-empty-graphic {
+    color: #a0aec0;
+    font-size: 12px;
+    padding: 4px 0;
+}
+
+.table-card-footer {
+    background: #f7fafc;
+    border-top: 1px solid #edf2f7;
+    padding: 4px 8px;
+    text-align: center;
+    font-size: 11px;
+    color: #718096;
+    font-weight: 500;
+}
+
+/* Arrange / Drag Mode */
+body.arrange-mode .table-card {
+    cursor: move !important;
+    border-style: dashed !important;
+}
+
+body.arrange-mode .table-card:hover {
+    box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.6) !important;
+}
+
+.drag-handle-bar {
+    display: none;
+    background: #4a5568;
+    color: #edf2f7;
+    font-size: 10px;
+    text-align: center;
+    padding: 2px;
+    letter-spacing: 2px;
+}
+
+body.arrange-mode .drag-handle-bar {
+    display: block;
+}
+
+/* Table Modal Details */
+.modal-table-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #f7fafc;
+    border-radius: 6px;
+    margin-bottom: 14px;
+}
+
+.modal-table-items-table {
+    margin-top: 10px;
+    width: 100%;
+}
+
+.modal-table-items-table th {
+    background: #edf2f7;
+    font-size: 12px;
+    text-transform: uppercase;
+    padding: 8px;
+}
+
+.modal-table-items-table td {
+    padding: 8px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-table-total-row {
+    font-size: 16px;
+    font-weight: 700;
+    color: #c53030;
+    text-align: right;
+    padding: 10px 8px;
+}
