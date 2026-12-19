@@ -55,13 +55,25 @@
         </tr>
         <?php foreach ($cart as $line => $item) { ?>
             <tr>
-                <td><?= esc(ucfirst($item['name'] . ' ' . $item['attribute_values'])) ?></td>
+                <?php
+                $shortItemName = ucfirst($item['name'] . ' ' . $item['attribute_values']);
+                if (! empty($item['item_size'])) {
+                    $shortItemName .= ' - ' . lang('Sales.item_size') . ': ' . $item['item_size'];
+                }
+                ?>
+                <td><?= esc($shortItemName) ?></td>
                 <td><?= to_quantity_decimals($item['quantity']) ?></td>
                 <td class="total-value"><?= to_currency($item[($config['receipt_show_total_discount'] ? 'total' : 'discounted_total')]) ?></td>
             </tr>
             <tr>
                 <?php if ($config['receipt_show_description']) { ?>
-                    <td colspan="2"><?= esc($item['description']) ?></td>
+                    <?php
+                    $shortDescription = trim((string) ($item['description'] ?? ''));
+                    if (! empty($item['item_note'])) {
+                        $shortDescription = ($shortDescription !== '' ? $shortDescription . ' · ' : '') . lang('Sales.item_note') . ': ' . $item['item_note'];
+                    }
+                    ?>
+                    <td colspan="2"><?= esc($shortDescription) ?></td>
                 <?php } ?>
                 <?php if ($config['receipt_show_serialnumber']) { ?>
                     <td><?= esc($item['serialnumber']) ?></td>

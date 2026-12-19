@@ -1041,7 +1041,7 @@ class Sale_lib
      * @param bool|null $line
      * @return bool
      */
-    public function add_item(string &$item_id, int $item_location, string $quantity = '1', string &$discount = '0.0', int $discount_type = 0, int $price_mode = PRICE_MODE_STANDARD, ?int $kit_price_option = null, ?int $kit_print_option = null, ?string $price_override = null, ?string $description = null, ?string $serialnumber = null, ?int $sale_id = null, bool $include_deleted = false, ?bool $print_option = null, ?bool $line = null): bool
+    public function add_item(string &$item_id, int $item_location, string $quantity = '1', string &$discount = '0.0', int $discount_type = 0, int $price_mode = PRICE_MODE_STANDARD, ?int $kit_price_option = null, ?int $kit_print_option = null, ?string $price_override = null, ?string $description = null, ?string $serialnumber = null, ?int $sale_id = null, bool $include_deleted = false, ?bool $print_option = null, ?bool $line = null, ?string $itemSize = null, ?string $sizePriceDelta = null, ?string $itemNote = null): bool
     {
         $item_info = $this->item->get_info_by_id_or_number($item_id, $include_deleted);
 
@@ -1055,6 +1055,12 @@ class Sale_lib
         $item_id = $item_info->item_id;
         $item_type = $item_info->item_type;
         $stock_type = $item_info->stock_type;
+        $itemSize = trim((string) $itemSize);
+        $itemSize = $itemSize === '' ? null : substr($itemSize, 0, 16);
+        $itemNote = trim((string) $itemNote);
+        $itemNote = $itemNote === '' ? null : substr($itemNote, 0, 255);
+        $sizePriceDelta = $sizePriceDelta === null || trim($sizePriceDelta) === '' ? '0.0' : $sizePriceDelta;
+        $sizePriceDelta = bccomp($sizePriceDelta, '0') < 0 ? '0.0' : number_format((float) $sizePriceDelta, totals_decimals(), '.', '');
 
         $price = $item_info->unit_price;
         $cost_price = $item_info->cost_price;
@@ -1110,7 +1116,11 @@ class Sale_lib
                 $maxkey = $item['line'];
             }
 
-            if ($item['item_id'] == $item_id && $item['item_location'] == $item_location) {    // TODO: === ?
+            $itemMatchesSize = ($item['item_size'] ?? null) === $itemSize;
+            $itemMatchesDelta = bccomp((string) ($item['size_price_delta'] ?? '0'), $sizePriceDelta, totals_decimals()) === 0;
+            $itemMatchesNote = ($item['item_note'] ?? null) === $itemNote;
+
+            if ($item['item_id'] == $item_id && $item['item_location'] == $item_location && $itemMatchesSize && $itemMatchesDelta && $itemMatchesNote) {    // TODO: === ?
                 $itemalreadyinsale = true;
                 $updatekey = $item['line'];
                 if (!$item_info->is_serialized) {
@@ -1140,8 +1150,8 @@ class Sale_lib
             }
         }
 
-        $total = $this->get_item_total($quantity, $price, $applied_discount, $discount_type);
-        $discounted_total = $this->get_item_total($quantity, $price, $applied_discount, $discount_type, true);
+        $total = $this->get_item_total($quantity, $price, $applied_discount, $discount_type, false, $sizePriceDelta);
+        $discounted_total = $this->get_item_total($quantity, $price, $applied_discount, $discount_type, true, $sizePriceDelta);
 
         if ($this->config['multi_pack_enabled']) {
             $item_info->name .= NAME_SEPARATOR . $item_info->pack_name;
@@ -1177,7 +1187,10 @@ class Sale_lib
                     'stock_type'            => $stock_type,
                     'item_type'             => $item_type,
                     'hsn_code'              => $item_info->hsn_code,
-                    'tax_category_id'       => $item_info->tax_category_id
+                    'tax_category_id'       => $item_info->tax_category_id,
+                    'item_size'             => $itemSize,
+                    'size_price_delta'      => $sizePriceDelta,
+                    'item_note'             => $itemNote
                 ]
             ];
 
@@ -1188,6 +1201,9 @@ class Sale_lib
             $line['quantity'] = $quantity;
             $line['total'] = $total;
             $line['discounted_total'] = $discounted_total;
+            $line['item_size'] = $itemSize;
+            $line['size_price_delta'] = $sizePriceDelta;
+            $line['item_note'] = $itemNote;
         }
 
         $this->set_cart($items);
@@ -1266,27 +1282,44 @@ class Sale_lib
      * @param string|null $discounted_total
      * @return bool
      */
-    public function edit_item(string $line, string $description, string $serialnumber, string $quantity, string $discount, ?string $discount_type, ?string $price, ?string $discounted_total = null): bool
+    public function edit_item(string $line, string $description, string $serialnumber, string $quantity, string $discount, ?string $discount_type, ?string $price, ?string $discounted_total = null, ?string $itemSize = null, ?string $sizePriceDelta = null, ?string $itemNote = null): bool
     {
         $items = $this->get_cart();
         if (isset($items[$line])) {
             $line = &$items[$line];
             if ($discounted_total != null && $discounted_total != $line['discounted_total']) {
                 // Note when entered the "discounted_total" is expected to be entered without a discount
-                $quantity = $this->get_quantity_sold($discounted_total, $price);
+                $effectivePrice = bcadd((string) $price, (string) ($line['size_price_delta'] ?? '0'));
+                $quantity = $this->get_quantity_sold($discounted_total, $effectivePrice);
             }
             $line['description'] = $description;
             $line['serialnumber'] = $serialnumber;
             $line['quantity'] = $quantity;
             $line['discount'] = $discount;
+            if ($itemSize !== null) {
+                $itemSize = trim($itemSize);
+                $line['item_size'] = $itemSize === '' ? null : substr($itemSize, 0, 16);
+            }
+            if ($sizePriceDelta !== null) {
+                $sizePriceDelta = trim($sizePriceDelta);
+                $sizePriceDelta = $sizePriceDelta === '' ? '0.0' : $sizePriceDelta;
+                $sizePriceDelta = bccomp($sizePriceDelta, '0') < 0 ? '0.0' : number_format((float) $sizePriceDelta, totals_decimals(), '.', '');
+                $line['size_price_delta'] = $sizePriceDelta;
+            } else {
+                $sizePriceDelta = (string) ($line['size_price_delta'] ?? '0.0');
+            }
+            if ($itemNote !== null) {
+                $itemNote = trim($itemNote);
+                $line['item_note'] = $itemNote === '' ? null : substr($itemNote, 0, 255);
+            }
 
             if ($discount_type != null) {
                 $line['discount_type'] = $discount_type;
             }
 
             $line['price'] = $price;
-            $line['total'] = $this->get_item_total($quantity, $price, $discount, $line['discount_type']);
-            $line['discounted_total'] = $this->get_item_total($quantity, $price, $discount, $line['discount_type'], true);
+            $line['total'] = $this->get_item_total($quantity, $price, $discount, $line['discount_type'], false, $sizePriceDelta);
+            $line['discounted_total'] = $this->get_item_total($quantity, $price, $discount, $line['discount_type'], true, $sizePriceDelta);
             $this->set_cart($items);
         }
 
@@ -1325,7 +1358,7 @@ class Sale_lib
         $this->remove_customer();
 
         foreach ($this->sale->get_sale_items_ordered($sale_id)->getResult() as $row) {
-            $this->add_item($row->item_id, $row->item_location, -$row->quantity_purchased, $row->discount, $row->discount_type, PRICE_MODE_STANDARD, null, null, $row->item_unit_price, $row->description, $row->serialnumber, null, true);
+            $this->add_item($row->item_id, $row->item_location, -$row->quantity_purchased, $row->discount, $row->discount_type, PRICE_MODE_STANDARD, null, null, $row->item_unit_price, $row->description, $row->serialnumber, null, true, null, null, $row->item_size ?? null, (string) ($row->size_price_delta ?? '0'), $row->item_note ?? null);
         }
 
         $this->set_customer($this->sale->get_customer($sale_id)->person_id);
@@ -1341,7 +1374,7 @@ class Sale_lib
      * @param string $stock_warning
      * @return bool
      */
-    public function add_item_kit(string $external_item_kit_id, int $item_location, float $discount, string $discount_type, bool $kit_price_option, bool $kit_print_option, ?string &$stock_warning): bool
+    public function add_item_kit(string $external_item_kit_id, int $item_location, float $discount, string $discount_type, bool $kit_price_option, bool $kit_print_option, ?string &$stock_warning, ?string $itemSize = null, ?string $sizePriceDelta = null, ?string $itemNote = null): bool
     {
         // KIT #
         $pieces = explode(' ', $external_item_kit_id);
@@ -1350,7 +1383,7 @@ class Sale_lib
         $applied_discount = $discount;
 
         foreach ($this->item_kit_items->get_info($item_kit_id) as $item_kit_item) {
-            $result &= $this->add_item($item_kit_item['item_id'], $item_location, $item_kit_item['quantity'], $discount, $discount_type, PRICE_MODE_KIT, $kit_price_option, $kit_print_option);
+            $result &= $this->add_item($item_kit_item['item_id'], $item_location, $item_kit_item['quantity'], $discount, $discount_type, PRICE_MODE_KIT, $kit_price_option, $kit_print_option, null, null, null, null, false, null, null, $itemSize, $sizePriceDelta, $itemNote);
 
             if ($stock_warning == null) {
                 $stock_warning = $this->out_of_stock($item_kit_item['item_id'], $item_location);
@@ -1370,7 +1403,7 @@ class Sale_lib
         $this->remove_customer();
 
         foreach ($this->sale->get_sale_items_ordered($sale_id)->getResult() as $row) {
-            $this->add_item($row->item_id, $row->item_location, $row->quantity_purchased, $row->discount, $row->discount_type, PRICE_MODE_STANDARD, null, null, $row->item_unit_price, $row->description, $row->serialnumber, $sale_id, true, $row->print_option);
+            $this->add_item($row->item_id, $row->item_location, $row->quantity_purchased, $row->discount, $row->discount_type, PRICE_MODE_STANDARD, null, null, $row->item_unit_price, $row->description, $row->serialnumber, $sale_id, true, $row->print_option, null, $row->item_size ?? null, (string) ($row->size_price_delta ?? '0'), $row->item_note ?? null);
         }
 
         $this->session->set('cash_mode', CASH_MODE_FALSE);
@@ -1422,7 +1455,7 @@ class Sale_lib
             $itemId   = (string) $row->item_id;
             $discount = (string) $row->discount;
 
-            if ($this->add_item($itemId, (int) $row->item_location, (string) $row->quantity_purchased, $discount, (int) $row->discount_type, PRICE_MODE_STANDARD, null, null, (string) $row->item_unit_price, $row->description, $row->serialnumber, $saleId, true, (bool) $row->print_option)) {
+            if ($this->add_item($itemId, (int) $row->item_location, (string) $row->quantity_purchased, $discount, (int) $row->discount_type, PRICE_MODE_STANDARD, null, null, (string) $row->item_unit_price, $row->description, $row->serialnumber, $saleId, true, (bool) $row->print_option, null, $row->item_size ?? null, (string) ($row->size_price_delta ?? '0'), $row->item_note ?? null)) {
                 $mergedLines++;
             }
         }
@@ -1530,8 +1563,9 @@ class Sale_lib
             if ($item['discount'] == 0.0) {    // TODO: === ?
                 $item['discount'] = $discount;
                 $item['discount_type'] = $discount_type;
-                $item['total'] = $this->get_item_total($quantity, $price, $discount, $discount_type);
-                $item['discounted_total'] = $this->get_item_total($quantity, $price, $discount, $discount_type, true);
+                $sizePriceDelta = (string) ($item['size_price_delta'] ?? '0');
+                $item['total'] = $this->get_item_total($quantity, $price, $discount, $discount_type, false, $sizePriceDelta);
+                $item['discounted_total'] = $this->get_item_total($quantity, $price, $discount, $discount_type, true, $sizePriceDelta);
             }
         }
 
@@ -1573,15 +1607,15 @@ class Sale_lib
      * @param bool $include_discount
      * @return string
      */
-    public function get_item_total_tax_exclusive(int $item_id, string $quantity, string $price, string $discount, int $discount_type, bool $include_discount = false): string
+    public function get_item_total_tax_exclusive(int $item_id, string $quantity, string $price, string $discount, int $discount_type, bool $include_discount = false, string $sizePriceDelta = '0'): string
     {
         $tax_info = $this->item_taxes->get_info($item_id);
-        $item_total = $this->get_item_total($quantity, $price, $discount, $discount_type, $include_discount);
+        $item_total = $this->get_item_total($quantity, $price, $discount, $discount_type, $include_discount, $sizePriceDelta);
 
         // Only additive tax here
         foreach ($tax_info as $tax) {
             $tax_percentage = $tax['percent'];
-            $item_total = bcsub($item_total, $this->get_item_tax($quantity, $price, $discount, $discount_type, $tax_percentage));
+            $item_total = bcsub($item_total, $this->get_item_tax($quantity, $price, $discount, $discount_type, $tax_percentage, $sizePriceDelta));
         }
 
         return $item_total;
@@ -1598,14 +1632,14 @@ class Sale_lib
      * @param int $discount_type
      * @return string
      */
-    public function get_extended_total_tax_exclusive(int $item_id, string $discounted_extended_amount, string $quantity, string $price, string $discount = '0.0', int $discount_type = 0): string
+    public function get_extended_total_tax_exclusive(int $item_id, string $discounted_extended_amount, string $quantity, string $price, string $discount = '0.0', int $discount_type = 0, string $sizePriceDelta = '0'): string
     {
         $tax_info = $this->item_taxes->get_info($item_id);
 
         // Only additive tax here
         foreach ($tax_info as $tax) {
             $tax_percentage = $tax['percent'];
-            $discounted_extended_amount = bcsub($discounted_extended_amount, $this->get_item_tax($quantity, $price, $discount, $discount_type, $tax_percentage));
+            $discounted_extended_amount = bcsub($discounted_extended_amount, $this->get_item_tax($quantity, $price, $discount, $discount_type, $tax_percentage, $sizePriceDelta));
         }
 
         return $discounted_extended_amount;
@@ -1619,11 +1653,12 @@ class Sale_lib
      * @param bool $include_discount
      * @return string
      */
-    public function get_item_total(string $quantity, string $price, string $discount, int $discount_type, bool $include_discount = false): string
+    public function get_item_total(string $quantity, string $price, string $discount, int $discount_type, bool $include_discount = false, string $sizePriceDelta = '0'): string
     {
-        $total = bcmul($quantity, $price);
+        $effectivePrice = bcadd($price, $sizePriceDelta);
+        $total = bcmul($quantity, $effectivePrice);
         if ($include_discount) {
-            $discount_amount = $this->get_item_discount($quantity, $price, $discount, $discount_type);
+            $discount_amount = $this->get_item_discount($quantity, $effectivePrice, $discount, $discount_type);
 
             return bcsub($total, $discount_amount);
         }
@@ -1683,9 +1718,9 @@ class Sale_lib
      * @param string $tax_percentage
      * @return string
      */
-    public function get_item_tax(string $quantity, string $price, string $discount, int $discount_type, string $tax_percentage): string
+    public function get_item_tax(string $quantity, string $price, string $discount, int $discount_type, string $tax_percentage, string $sizePriceDelta = '0'): string
     {
-        $item_total = $this->get_item_total($quantity, $price, $discount, $discount_type, true);
+        $item_total = $this->get_item_total($quantity, $price, $discount, $discount_type, true, $sizePriceDelta);
 
         if ($this->config['tax_included']) {
             $tax_fraction = bcdiv(bcadd('100', $tax_percentage), '100');
@@ -1708,10 +1743,11 @@ class Sale_lib
     {
         $subtotal = '0.0';
         foreach ($this->get_cart() as $item) {
+            $sizePriceDelta = (string) ($item['size_price_delta'] ?? '0');
             if ($exclude_tax && $this->config['tax_included']) {
-                $subtotal = bcadd($subtotal, $this->get_item_total_tax_exclusive($item['item_id'], $item['quantity'], $item['price'], $item['discount'], $item['discount_type'], $include_discount));
+                $subtotal = bcadd($subtotal, $this->get_item_total_tax_exclusive($item['item_id'], $item['quantity'], $item['price'], $item['discount'], $item['discount_type'], $include_discount, $sizePriceDelta));
             } else {
-                $subtotal = bcadd($subtotal, $this->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], $include_discount));
+                $subtotal = bcadd($subtotal, $this->get_item_total($item['quantity'], $item['price'], $item['discount'], $item['discount_type'], $include_discount, $sizePriceDelta));
             }
         }
 

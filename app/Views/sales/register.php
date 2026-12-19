@@ -123,6 +123,9 @@ helper('url');
 
     <?= form_open("$controller_name/add", ['id' => 'add_item_form', 'class' => 'form-horizontal panel panel-default']) ?>
         <div class="panel-body form-group">
+            <?= form_hidden('item_size', 'M') ?>
+            <?= form_hidden('size_price_delta', '0') ?>
+            <?= form_hidden('item_note', '') ?>
             <ul>
                 <li class="pull-left first_li">
                     <label for="item" class="control-label"><?= lang(ucfirst($controller_name) . '.find_or_scan_item_or_receipt') ?></label>
@@ -175,18 +178,40 @@ helper('url');
                                 echo anchor("$controller_name/deleteItem/$line", '<span class="glyphicon glyphicon-trash"></span>');
                                 echo form_hidden('location', (string)$item['item_location']);
                                 echo form_input(['type' => 'hidden', 'name' => 'item_id', 'value' => $item['item_id']]);
+                                echo form_hidden('size_price_delta', $item['size_price_delta'] ?? '0');
                                 ?>
                             </td>
                             <?php if ($item['item_type'] == ITEM_TEMP) { ?>
                                 <td><?= form_input(['name' => 'item_number', 'id' => 'item_number', 'class' => 'form-control input-sm', 'value' => $item['item_number'], 'tabindex' => ++$tabindex]) ?></td>
                                 <td style="text-align: center;">
                                     <?= form_input(['name' => 'name', 'id' => 'name', 'class' => 'form-control input-sm', 'value' => $item['name'], 'tabindex' => ++$tabindex]) ?>
+                                    <div class="form-inline" style="margin-top: 4px;">
+                                        <?= form_dropdown('item_size', ['S' => 'S', 'M' => 'M', 'L' => 'L'], $item['item_size'] ?? 'M', ['class' => 'form-control input-sm']) ?>
+                                        <?= form_input(['name' => 'item_note', 'class' => 'form-control input-sm', 'maxlength' => 255, 'placeholder' => lang('Sales.item_note_placeholder'), 'value' => $item['item_note'] ?? '', 'onClick' => 'this.select();']) ?>
+                                    </div>
                                 </td>
                             <?php } else { ?>
                                 <td><?= esc($item['item_number']) ?></td>
                                 <td style="text-align: center;">
                                     <?= esc($item['name']) . ' ' . esc(implode(' ', [$item['attribute_values'], $item['attribute_dtvalues']])) ?>
                                     <br>
+                                    <div class="form-inline" style="margin-top: 4px;">
+                                        <label class="sr-only" for="item_size_<?= (int) $line ?>"><?= esc(lang('Sales.item_size')) ?></label>
+                                        <?= form_dropdown(
+                                            'item_size',
+                                            ['S' => 'S', 'M' => 'M', 'L' => 'L'],
+                                            $item['item_size'] ?? 'M',
+                                            ['id' => 'item_size_' . $line, 'class' => 'form-control input-sm']
+                                        ) ?>
+                                        <?= form_input([
+                                            'name'        => 'item_note',
+                                            'class'       => 'form-control input-sm',
+                                            'maxlength'   => 255,
+                                            'placeholder' => lang('Sales.item_note_placeholder'),
+                                            'value'       => $item['item_note'] ?? '',
+                                            'onClick'     => 'this.select();'
+                                        ]) ?>
+                                    </div>
                                     <?php if ($item['stock_type'] == '0'): echo '[' . to_quantity_decimals($item['in_stock']) . ' in ' . esc($item['stock_name']) . ']';
                                     endif; ?>
                                 </td>
@@ -197,7 +222,8 @@ helper('url');
                                 if ($items_module_allowed && $change_price) {
                                     echo form_input(['name' => 'price', 'class' => 'form-control input-sm', 'value' => to_currency_no_money($item['price']), 'tabindex' => ++$tabindex, 'onClick' => 'this.select();']);
                                 } else {
-                                    echo to_currency($item['price']);
+                                    $effectivePrice = bcadd((string) $item['price'], (string) ($item['size_price_delta'] ?? '0'));
+                                    echo to_currency($effectivePrice);
                                     echo form_hidden('price', to_currency_no_money($item['price']));
                                 }
                                 ?>
@@ -863,7 +889,7 @@ helper('url');
             }
         }
 
-        $('[name="price"],[name="quantity"],[name="discount"],[name="description"],[name="serialnumber"],[name="discounted_total"]').change(function() {
+        $('[name="price"],[name="quantity"],[name="discount"],[name="description"],[name="serialnumber"],[name="discounted_total"],[name="item_size"],[name="item_note"]').change(function() {
             $(this).parents('tr').prevAll('form:first').submit()
         });
 

@@ -88,15 +88,21 @@ if ($companyName === '') {
         $lineTotal    = $item[$lineTotalKey] ?? $item['discounted_total'] ?? 0;
         $description  = trim((string) ($item['description'] ?? ''));
         $serialNumber = trim((string) ($item['serialnumber'] ?? ''));
+        $itemSize = trim((string) ($item['item_size'] ?? ''));
+        $itemNote = trim((string) ($item['item_note'] ?? ''));
+        $effectivePrice = bcadd((string) ($item['price'] ?? '0'), (string) ($item['size_price_delta'] ?? '0'));
         ?>
       <tr>
         <td><strong><?= esc($displayName) ?></strong></td>
-        <td class="cafe-number"><?= to_currency($item['price'] ?? 0) ?></td>
+        <td class="cafe-number"><?= to_currency($effectivePrice) ?></td>
         <td class="cafe-quantity"><?= to_quantity_decimals($item['quantity'] ?? 0) ?></td>
         <td class="cafe-number"><?= to_currency($lineTotal) ?></td>
       </tr>
-      <?php if (($showDescriptions && $description !== '') || ($showSerials && $serialNumber !== '') || ($showTaxFlags && ! empty($item['taxed_flag']))): ?>
+      <?php if (($showDescriptions && $description !== '') || ($showSerials && $serialNumber !== '') || ($showTaxFlags && ! empty($item['taxed_flag'])) || $itemSize !== '' || $itemNote !== ''): ?>
       <tr><td class="cafe-note" colspan="4">
+        <?php if ($itemSize !== ''): ?><?= esc(lang('Sales.item_size')) ?>: <?= esc($itemSize) ?><?php endif; ?>
+        <?php if ($itemNote !== ''): ?><?= $itemSize !== '' ? ' · ' : '' ?><?= esc(lang('Sales.item_note')) ?>: <?= esc($itemNote) ?><?php endif; ?>
+        <?php if (($itemSize !== '' || $itemNote !== '') && $description !== ''): ?> · <?php endif; ?>
         <?php if ($showDescriptions && $description !== ''): ?>Ghi chú/mô tả: <?= esc($description) ?><?php endif; ?>
         <?php if ($showSerials && $serialNumber !== ''): ?><?= $description !== '' ? ' · ' : '' ?>Số sê-ri: <?= esc($serialNumber) ?><?php endif; ?>
         <?php if ($showTaxFlags && ! empty($item['taxed_flag'])): ?><?= esc((string) $item['taxed_flag']) ?><?php endif; ?>

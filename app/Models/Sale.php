@@ -48,9 +48,10 @@ class Sale extends Model
         $decimals = totals_decimals();
         $sales_tax = 'IFNULL(SUM(sales_items_taxes.sales_tax), 0)';
         $cash_adjustment = 'IFNULL(SUM(payments.sale_cash_adjustment), 0)';
+        $effectivePrice = '(sales_items.item_unit_price + sales_items.size_price_delta)';
         $sale_price = 'CASE WHEN sales_items.discount_type = ' . PERCENT
-            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, $decimals) "
-            . 'ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END';
+            . " THEN sales_items.quantity_purchased * $effectivePrice - ROUND(sales_items.quantity_purchased * $effectivePrice * sales_items.discount / 100, $decimals) "
+            . "ELSE sales_items.quantity_purchased * ($effectivePrice - sales_items.discount) END";
 
         $sale_total = $config['tax_included']
             ? "ROUND(SUM($sale_price), $decimals) + $cash_adjustment"
@@ -133,9 +134,10 @@ class Sale extends Model
 
         $this->create_temp_table_sales_payments_data($where);
 
+        $effectivePrice = '(`sales_items`.`item_unit_price` + `sales_items`.`size_price_delta`)';
         $sale_price = 'CASE WHEN `sales_items`.`discount_type` = ' . PERCENT
-            . " THEN `sales_items`.`quantity_purchased` * `sales_items`.`item_unit_price` - ROUND(`sales_items`.`quantity_purchased` * `sales_items`.`item_unit_price` * `sales_items`.`discount` / 100, $decimals) "
-            . 'ELSE `sales_items`.`quantity_purchased` * (`sales_items`.`item_unit_price` - `sales_items`.`discount`) END';
+            . " THEN `sales_items`.`quantity_purchased` * $effectivePrice - ROUND(`sales_items`.`quantity_purchased` * $effectivePrice * `sales_items`.`discount` / 100, $decimals) "
+            . "ELSE `sales_items`.`quantity_purchased` * ($effectivePrice - `sales_items`.`discount`) END";
 
         $sale_cost = 'SUM(`sales_items`.`item_cost_price` * `sales_items`.`quantity_purchased`)';
 
@@ -636,7 +638,10 @@ class Sale extends Model
                 'item_cost_price'    => $itemData['cost_price'],
                 'item_unit_price'    => $itemData['price'],
                 'item_location'      => $itemData['item_location'],
-                'print_option'       => $itemData['print_option']
+                'print_option'       => $itemData['print_option'],
+                'item_size'          => $itemData['item_size'] ?? null,
+                'size_price_delta'   => $itemData['size_price_delta'] ?? 0,
+                'item_note'          => isset($itemData['item_note']) ? character_limiter($itemData['item_note'], 255) : null
             ];
 
             $builder = $this->db->table('sales_items');
@@ -879,6 +884,9 @@ class Sale extends Model
             discount_type,
             item_location,
             print_option,
+            sales_items.item_size,
+            sales_items.size_price_delta,
+            sales_items.item_note,
             ' . $item->get_item_name('name') . ',
             category,
             item_type,
@@ -1053,9 +1061,10 @@ class Sale extends Model
 
         $decimals = totals_decimals();
 
+        $effectivePrice = '(sales_items.item_unit_price + sales_items.size_price_delta)';
         $sale_price = 'CASE WHEN sales_items.discount_type = ' . PERCENT
-            . " THEN sales_items.quantity_purchased * sales_items.item_unit_price - ROUND(sales_items.quantity_purchased * sales_items.item_unit_price * sales_items.discount / 100, $decimals) "
-            . 'ELSE sales_items.quantity_purchased * (sales_items.item_unit_price - sales_items.discount) END';
+            . " THEN sales_items.quantity_purchased * $effectivePrice - ROUND(sales_items.quantity_purchased * $effectivePrice * sales_items.discount / 100, $decimals) "
+            . "ELSE sales_items.quantity_purchased * ($effectivePrice - sales_items.discount) END";
 
         $sale_cost = 'SUM(sales_items.item_cost_price * sales_items.quantity_purchased)';
 
@@ -1140,7 +1149,7 @@ class Sale extends Model
                     MAX(items.supplier_id) AS supplier_id,
                     MAX(sales_items.quantity_purchased) AS quantity_purchased,
                     MAX(sales_items.item_cost_price) AS item_cost_price,
-                    MAX(sales_items.item_unit_price) AS item_unit_price,
+                    MAX(sales_items.item_unit_price + sales_items.size_price_delta) AS item_unit_price,
                     MAX(sales_items.discount) AS discount,
                     sales_items.discount_type AS discount_type,
                     sales_items.line AS line,
