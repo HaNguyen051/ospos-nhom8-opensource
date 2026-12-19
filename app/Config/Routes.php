@@ -51,4 +51,3 @@ $routes->post('tables/delete-table/(:num)', 'Tables::postDeleteTable/$1');
 $routes->post('tables/change-status', 'Tables::postChangeStatus');
 $routes->post('tables/release/(:num)', 'Tables::postRelease/$1');
 $routes->post('tables/auto-arrange', 'Tables::postAutoArrange');
-

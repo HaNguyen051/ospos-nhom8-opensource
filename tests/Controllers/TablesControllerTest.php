@@ -10,7 +10,10 @@ use Tests\Support\DatabaseBootstrapTrait;
 use Tests\Support\EmployeeFixtureTrait;
 use Tests\Support\OsposConfigFixtureTrait;
 
-class TablesControllerTest extends CIUnitTestCase
+/**
+ * @internal
+ */
+final class TablesControllerTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -22,8 +25,7 @@ class TablesControllerTest extends CIUnitTestCase
     protected $migrateOnce = true;
     protected $seedOnce    = true;
     protected $refresh     = false;
-    protected $namespace   = null;
-
+    protected $namespace;
     private int $employeeId;
 
     protected function setUp(): void
@@ -44,9 +46,9 @@ class TablesControllerTest extends CIUnitTestCase
 
         $this->employeeId = $this->createEmployee(
             first_name: 'Waiter',
-            last_name:  'Coffee',
-            email:      'waiter.' . uniqid() . '@test.com',
-            username:   'waiter_' . uniqid(),
+            last_name: 'Coffee',
+            email: 'waiter.' . uniqid() . '@test.com',
+            username: 'waiter_' . uniqid(),
             grants: [
                 ['permission_id' => 'tables', 'menu_group' => 'home'],
                 ['permission_id' => 'sales', 'menu_group' => 'home'],
@@ -61,7 +63,7 @@ class TablesControllerTest extends CIUnitTestCase
         parent::tearDown();
     }
 
-    public function testIndex_RendersFloorPlanView(): void
+    public function testIndexRendersFloorPlanView(): void
     {
         $result = $this->withSession(['person_id' => $this->employeeId])->get('tables');
 
@@ -69,7 +71,7 @@ class TablesControllerTest extends CIUnitTestCase
         $result->assertSee(lang('Tables.tables'));
     }
 
-    public function testGetTablesJson_ReturnsActiveTablesAndStats(): void
+    public function testGetTablesJsonReturnsActiveTablesAndStats(): void
     {
         $result = $this->withSession(['person_id' => $this->employeeId])->get('tables/tables-json');
 
@@ -80,10 +82,10 @@ class TablesControllerTest extends CIUnitTestCase
         $this->assertArrayHasKey('stats', $json);
     }
 
-    public function testPostSavePosition_AcceptsValidPositions(): void
+    public function testPostSavePositionAcceptsValidPositions(): void
     {
         $dinnerTable = model(Dinner_table::class);
-        $tableId = $dinnerTable->saveTable([
+        $tableId     = $dinnerTable->saveTable([
             'name'  => 'Bàn Test Kéo Thả',
             'zone'  => 'Tầng 1',
             'seats' => 4,
@@ -107,7 +109,7 @@ class TablesControllerTest extends CIUnitTestCase
         $this->assertSame(240, (int) $updated['y_pos']);
     }
 
-    public function testPostSaveTable_AcceptsValidTableData(): void
+    public function testPostSaveTableAcceptsValidTableData(): void
     {
         $result = $this->withSession(['person_id' => $this->employeeId])->post('tables/save-table', [
             'name'  => 'Bàn Mới Tạo',
@@ -122,7 +124,7 @@ class TablesControllerTest extends CIUnitTestCase
         $this->assertGreaterThan(0, $json['table_id']);
     }
 
-    public function testPostSaveTable_RejectsEmptyName(): void
+    public function testPostSaveTableRejectsEmptyName(): void
     {
         $result = $this->withSession(['person_id' => $this->employeeId])->post('tables/save-table', [
             'name'  => '',
@@ -136,10 +138,10 @@ class TablesControllerTest extends CIUnitTestCase
         $this->assertFalse($json['success']);
     }
 
-    public function testPostChangeStatus_UpdatesStatus(): void
+    public function testPostChangeStatusUpdatesStatus(): void
     {
         $dinnerTable = model(Dinner_table::class);
-        $tableId = $dinnerTable->saveTable([
+        $tableId     = $dinnerTable->saveTable([
             'name'  => 'Bàn Đổi Khách',
             'zone'  => 'Tầng 1',
             'seats' => 4,
@@ -155,10 +157,10 @@ class TablesControllerTest extends CIUnitTestCase
         $this->assertTrue($dinnerTable->is_occupied($tableId));
     }
 
-    public function testPostRelease_ReleasesTable(): void
+    public function testPostReleaseReleasesTable(): void
     {
         $dinnerTable = model(Dinner_table::class);
-        $tableId = $dinnerTable->saveTable([
+        $tableId     = $dinnerTable->saveTable([
             'name'  => 'Bàn Trả',
             'zone'  => 'Tầng 1',
             'seats' => 4,
@@ -166,39 +168,39 @@ class TablesControllerTest extends CIUnitTestCase
         ]);
         $dinnerTable->occupy($tableId);
 
-        $result = $this->withSession(['person_id' => $this->employeeId])->post("tables/release/$tableId");
+        $result = $this->withSession(['person_id' => $this->employeeId])->post("tables/release/{$tableId}");
 
         $result->assertStatus(200);
         $this->assertFalse($dinnerTable->is_occupied($tableId));
     }
 
-    public function testGetSelect_SetsTableAndRedirects(): void
+    public function testGetSelectSetsTableAndRedirects(): void
     {
         $dinnerTable = model(Dinner_table::class);
-        $tableId = $dinnerTable->saveTable([
+        $tableId     = $dinnerTable->saveTable([
             'name'  => 'Bàn Chọn',
             'zone'  => 'Tầng 1',
             'seats' => 4,
             'shape' => 'square',
         ]);
 
-        $result = $this->withSession(['person_id' => $this->employeeId])->get("tables/select/$tableId");
+        $result = $this->withSession(['person_id' => $this->employeeId])->get("tables/select/{$tableId}");
 
         $result->assertStatus(302);
         $result->assertRedirectTo('sales');
     }
 
-    public function testGetDetails_ReturnsTableDetails(): void
+    public function testGetDetailsReturnsTableDetails(): void
     {
         $dinnerTable = model(Dinner_table::class);
-        $tableId = $dinnerTable->saveTable([
+        $tableId     = $dinnerTable->saveTable([
             'name'  => 'Bàn Chi Tiết',
             'zone'  => 'Tầng 1',
             'seats' => 4,
             'shape' => 'square',
         ]);
 
-        $result = $this->withSession(['person_id' => $this->employeeId])->get("tables/details/$tableId");
+        $result = $this->withSession(['person_id' => $this->employeeId])->get("tables/details/{$tableId}");
 
         $result->assertStatus(200);
         $json = json_decode($result->getJSON(), true);
@@ -206,17 +208,17 @@ class TablesControllerTest extends CIUnitTestCase
         $this->assertSame('Bàn Chi Tiết', $json['table']['name']);
     }
 
-    public function testPostDeleteTable_SoftDeletesTable(): void
+    public function testPostDeleteTableSoftDeletesTable(): void
     {
         $dinnerTable = model(Dinner_table::class);
-        $tableId = $dinnerTable->saveTable([
+        $tableId     = $dinnerTable->saveTable([
             'name'  => 'Bàn Sẽ Xóa',
             'zone'  => 'Tầng 1',
             'seats' => 4,
             'shape' => 'square',
         ]);
 
-        $result = $this->withSession(['person_id' => $this->employeeId])->post("tables/delete-table/$tableId");
+        $result = $this->withSession(['person_id' => $this->employeeId])->post("tables/delete-table/{$tableId}");
 
         $result->assertStatus(200);
         $this->assertNull($dinnerTable->getTableDetails($tableId));

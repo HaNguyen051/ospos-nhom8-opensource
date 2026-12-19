@@ -19,15 +19,15 @@ class Tables extends Secure_Controller
         parent::__construct('tables');
 
         $this->dinnerTable = model(Dinner_table::class);
-        $this->sale = model(Sale::class);
-        $this->saleLib = new Sale_lib();
+        $this->sale        = model(Sale::class);
+        $this->saleLib     = new Sale_lib();
     }
 
     public function getIndex(): string
     {
         $selectedZone = $this->request->getGet('zone', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? 'all';
-        $zones = $this->dinnerTable->getZones();
-        $tablesData = $this->dinnerTable->getActiveTablesWithSales($selectedZone);
+        $zones        = $this->dinnerTable->getZones();
+        $tablesData   = $this->dinnerTable->getActiveTablesWithSales($selectedZone);
 
         $data = [
             'controller_name' => 'tables',
@@ -43,7 +43,7 @@ class Tables extends Secure_Controller
     public function getTablesJson(): ResponseInterface
     {
         $selectedZone = $this->request->getGet('zone', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? 'all';
-        $tablesData = $this->dinnerTable->getActiveTablesWithSales($selectedZone);
+        $tablesData   = $this->dinnerTable->getActiveTablesWithSales($selectedZone);
 
         return $this->response->setJSON([
             'success' => true,
@@ -55,8 +55,8 @@ class Tables extends Secure_Controller
     public function postSavePosition(): ResponseInterface
     {
         $singleTableId = $this->request->getPost('table_id', FILTER_SANITIZE_NUMBER_INT);
-        $singleX = $this->request->getPost('x_pos', FILTER_SANITIZE_NUMBER_INT);
-        $singleY = $this->request->getPost('y_pos', FILTER_SANITIZE_NUMBER_INT);
+        $singleX       = $this->request->getPost('x_pos', FILTER_SANITIZE_NUMBER_INT);
+        $singleY       = $this->request->getPost('y_pos', FILTER_SANITIZE_NUMBER_INT);
 
         if ($singleTableId !== null && $singleX !== null && $singleY !== null) {
             $this->dinnerTable->updatePosition((int) $singleTableId, (int) $singleX, (int) $singleY);
@@ -104,12 +104,12 @@ class Tables extends Secure_Controller
     public function postSaveTable(): ResponseInterface
     {
         $dinnerTableId = (int) ($this->request->getPost('dinner_table_id', FILTER_SANITIZE_NUMBER_INT) ?? NEW_ENTRY);
-        $name = trim((string) $this->request->getPost('name', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
-        $zone = trim((string) $this->request->getPost('zone', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
-        $seats = (int) ($this->request->getPost('seats', FILTER_SANITIZE_NUMBER_INT) ?? 4);
-        $shape = trim((string) $this->request->getPost('shape', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
-        $xPos = $this->request->getPost('x_pos', FILTER_SANITIZE_NUMBER_INT);
-        $yPos = $this->request->getPost('y_pos', FILTER_SANITIZE_NUMBER_INT);
+        $name          = trim((string) $this->request->getPost('name', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
+        $zone          = trim((string) $this->request->getPost('zone', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
+        $seats         = (int) ($this->request->getPost('seats', FILTER_SANITIZE_NUMBER_INT) ?? 4);
+        $shape         = trim((string) $this->request->getPost('shape', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
+        $xPos          = $this->request->getPost('x_pos', FILTER_SANITIZE_NUMBER_INT);
+        $yPos          = $this->request->getPost('y_pos', FILTER_SANITIZE_NUMBER_INT);
 
         if ($name === '') {
             return $this->response->setStatusCode(422)->setJSON([
@@ -168,7 +168,7 @@ class Tables extends Secure_Controller
     public function postChangeStatus(): ResponseInterface
     {
         $tableId = (int) $this->request->getPost('table_id', FILTER_SANITIZE_NUMBER_INT);
-        $status = (int) $this->request->getPost('status', FILTER_SANITIZE_NUMBER_INT);
+        $status  = (int) $this->request->getPost('status', FILTER_SANITIZE_NUMBER_INT);
 
         if ($tableId <= 2) {
             return $this->response->setStatusCode(400)->setJSON([

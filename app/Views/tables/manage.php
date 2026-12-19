@@ -2,9 +2,9 @@
 /**
  * @var string $controller_name
  * @var string $selected_zone
- * @var array $zones
- * @var array $tables
- * @var array $stats
+ * @var array  $zones
+ * @var array  $tables
+ * @var array  $stats
  */
 ?>
 
@@ -92,10 +92,10 @@
     <div id="floor_plan_canvas" class="floor-plan-canvas">
         <?php foreach ($tables as $table): ?>
             <?php
-            $isOccupied = (int) $table['status'] === 1;
-            $shapeClass = 'shape-' . esc($table['shape']);
+            $isOccupied  = (int) $table['status'] === 1;
+            $shapeClass  = 'shape-' . esc($table['shape']);
             $statusClass = $isOccupied ? 'status-occupied' : 'status-empty';
-            $sale = $table['active_sale'];
+            $sale        = $table['active_sale'];
             ?>
             <div class="table-card <?= $statusClass ?> <?= $shapeClass ?>"
                  id="table_card_<?= $table['dinner_table_id'] ?>"
@@ -200,7 +200,7 @@
             </div>
             <div class="modal-footer">
                 <input type="hidden" id="modal_current_table_id" value="">
-                
+
                 <!-- Action buttons for occupied table -->
                 <div id="modal_occupied_buttons" style="display: inline-block;">
                     <a href="#" id="btn_modal_open_sale" class="btn btn-primary btn-sm">

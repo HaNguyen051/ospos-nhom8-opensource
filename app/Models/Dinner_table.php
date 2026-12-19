@@ -7,11 +7,11 @@ use CodeIgniter\Model;
 
 class Dinner_table extends Model
 {
-    protected $table = 'dinner_tables';
-    protected $primaryKey = 'dinner_table_id';
+    protected $table            = 'dinner_tables';
+    protected $primaryKey       = 'dinner_table_id';
     protected $useAutoIncrement = true;
-    protected $useSoftDeletes = false;
-    protected $allowedFields = [
+    protected $useSoftDeletes   = false;
+    protected $allowedFields    = [
         'name',
         'status',
         'deleted',
@@ -19,7 +19,7 @@ class Dinner_table extends Model
         'y_pos',
         'seats',
         'shape',
-        'zone'
+        'zone',
     ];
 
     public function exists(int $dinnerTableId): bool
@@ -27,7 +27,7 @@ class Dinner_table extends Model
         $builder = $this->db->table($this->table);
         $builder->where('dinner_table_id', $dinnerTableId);
 
-        return ($builder->get()->getNumRows() >= 1);
+        return $builder->get()->getNumRows() >= 1;
     }
 
     public function save_value(array $tableData, int $dinnerTableId): bool
@@ -35,7 +35,7 @@ class Dinner_table extends Model
         $tableDataToSave = ['name' => $tableData['name'], 'deleted' => 0];
 
         $builder = $this->db->table($this->table);
-        if (!$this->exists($dinnerTableId)) {
+        if (! $this->exists($dinnerTableId)) {
             return $builder->insert($tableDataToSave);
         }
 
@@ -54,6 +54,7 @@ class Dinner_table extends Model
         $emptyTables = $builder->get()->getResultArray();
 
         $emptyTablesList = [];
+
         foreach ($emptyTables as $emptyTable) {
             $emptyTablesList[$emptyTable['dinner_table_id']] = $emptyTable['name'];
         }
@@ -108,6 +109,7 @@ class Dinner_table extends Model
         if ($dinnerTableId > 2) {
             $builder = $this->db->table($this->table);
             $builder->where('dinner_table_id', $dinnerTableId);
+
             return $builder->update(['status' => 1]);
         }
 
@@ -119,6 +121,7 @@ class Dinner_table extends Model
         if ($dinnerTableId > 2) {
             $builder = $this->db->table($this->table);
             $builder->where('dinner_table_id', $dinnerTableId);
+
             return $builder->update(['status' => 0]);
         }
 
@@ -150,11 +153,12 @@ class Dinner_table extends Model
         $builder->groupBy('zone');
         $builder->orderBy('zone', 'ASC');
 
-        $rows = $builder->get()->getResultArray();
+        $rows  = $builder->get()->getResultArray();
         $zones = [];
+
         foreach ($rows as $row) {
-            $zoneName = !empty($row['zone']) ? trim($row['zone']) : 'Tầng 1';
-            if (!in_array($zoneName, $zones, true)) {
+            $zoneName = ! empty($row['zone']) ? trim($row['zone']) : 'Tầng 1';
+            if (! in_array($zoneName, $zones, true)) {
                 $zones[] = $zoneName;
             }
         }
@@ -190,14 +194,14 @@ class Dinner_table extends Model
         $itemsBuilder->orderBy('sales_items.line', 'ASC');
         $saleItems = $itemsBuilder->get()->getResultArray();
 
-        $subtotal = 0.0;
-        $totalItems = 0;
+        $subtotal       = 0.0;
+        $totalItems     = 0;
         $formattedItems = [];
 
         foreach ($saleItems as $item) {
-            $qty = (float) $item['quantity_purchased'];
-            $price = (float) $item['item_unit_price'];
-            $discount = (float) $item['discount_percent'];
+            $qty       = (float) $item['quantity_purchased'];
+            $price     = (float) $item['item_unit_price'];
+            $discount  = (float) $item['discount_percent'];
             $lineTotal = $qty * $price * (1 - $discount / 100);
 
             $subtotal += $lineTotal;
@@ -211,17 +215,17 @@ class Dinner_table extends Model
             ];
         }
 
-        $sale['items'] = $formattedItems;
-        $sale['subtotal'] = $subtotal;
+        $sale['items']       = $formattedItems;
+        $sale['subtotal']    = $subtotal;
         $sale['total_items'] = $totalItems;
 
-        $saleTimestamp = strtotime($sale['sale_time']);
+        $saleTimestamp  = strtotime($sale['sale_time']);
         $minutesElapsed = max(0, (int) round((time() - $saleTimestamp) / 60));
         if ($minutesElapsed < 60) {
             $sale['elapsed_formatted'] = $minutesElapsed . ' phút';
         } else {
-            $hours = intdiv($minutesElapsed, 60);
-            $mins = $minutesElapsed % 60;
+            $hours                     = intdiv($minutesElapsed, 60);
+            $mins                      = $minutesElapsed % 60;
             $sale['elapsed_formatted'] = $hours . 'h ' . ($mins > 0 ? $mins . 'm' : '');
         }
 
@@ -234,7 +238,7 @@ class Dinner_table extends Model
         $builder->where('deleted', 0);
         $builder->where('dinner_table_id >', 2);
 
-        if (!empty($zone) && $zone !== 'all') {
+        if (! empty($zone) && $zone !== 'all') {
             $builder->where('zone', $zone);
         }
 
@@ -243,28 +247,29 @@ class Dinner_table extends Model
 
         $tables = $builder->get()->getResultArray();
 
-        $totalTables = count($tables);
+        $totalTables   = count($tables);
         $occupiedCount = 0;
-        $emptyCount = 0;
+        $emptyCount    = 0;
 
         $processedTables = [];
+
         foreach ($tables as $index => $table) {
             $tableId = (int) $table['dinner_table_id'];
-            $status = (int) $table['status'];
+            $status  = (int) $table['status'];
 
             $xPos = isset($table['x_pos']) ? (int) $table['x_pos'] : 0;
             $yPos = isset($table['y_pos']) ? (int) $table['y_pos'] : 0;
 
             if ($xPos === 0 && $yPos === 0) {
-                $col = $index % 4;
-                $row = intdiv($index, 4);
+                $col  = $index % 4;
+                $row  = intdiv($index, 4);
                 $xPos = 30 + $col * 220;
                 $yPos = 30 + $row * 180;
             }
 
-            $seats = isset($table['seats']) ? (int) $table['seats'] : 4;
-            $shape = !empty($table['shape']) ? $table['shape'] : 'square';
-            $tableZone = !empty($table['zone']) ? $table['zone'] : 'Tầng 1';
+            $seats     = isset($table['seats']) ? (int) $table['seats'] : 4;
+            $shape     = ! empty($table['shape']) ? $table['shape'] : 'square';
+            $tableZone = ! empty($table['zone']) ? $table['zone'] : 'Tầng 1';
 
             $saleData = null;
             if ($status === 1) {
@@ -316,13 +321,13 @@ class Dinner_table extends Model
         return $table;
     }
 
-    public function saveTable(array $tableData, int $dinnerTableId = NEW_ENTRY): int|bool
+    public function saveTable(array $tableData, int $dinnerTableId = NEW_ENTRY): bool|int
     {
         $saveData = [
             'name'    => $tableData['name'],
             'seats'   => isset($tableData['seats']) ? (int) $tableData['seats'] : 4,
-            'shape'   => !empty($tableData['shape']) ? $tableData['shape'] : 'square',
-            'zone'    => !empty($tableData['zone']) ? trim($tableData['zone']) : 'Tầng 1',
+            'shape'   => ! empty($tableData['shape']) ? $tableData['shape'] : 'square',
+            'zone'    => ! empty($tableData['zone']) ? trim($tableData['zone']) : 'Tầng 1',
             'deleted' => 0,
         ];
 
@@ -335,15 +340,17 @@ class Dinner_table extends Model
 
         $builder = $this->db->table($this->table);
 
-        if ($dinnerTableId === NEW_ENTRY || $dinnerTableId <= 0 || !$this->exists($dinnerTableId)) {
+        if ($dinnerTableId === NEW_ENTRY || $dinnerTableId <= 0 || ! $this->exists($dinnerTableId)) {
             $saveData['status'] = 0;
             if ($builder->insert($saveData)) {
                 return (int) $this->db->insertID();
             }
+
             return false;
         }
 
         $builder->where('dinner_table_id', $dinnerTableId);
+
         return $builder->update($saveData) ? $dinnerTableId : false;
     }
 
@@ -358,7 +365,7 @@ class Dinner_table extends Model
         $builder->where('deleted', 0);
         $builder->where('dinner_table_id >', 2);
 
-        if (!empty($zone) && $zone !== 'all') {
+        if (! empty($zone) && $zone !== 'all') {
             $builder->where('zone', $zone);
         }
 
@@ -368,8 +375,8 @@ class Dinner_table extends Model
         $tables = $builder->get()->getResultArray();
 
         foreach ($tables as $index => $table) {
-            $col = $index % 4;
-            $row = intdiv($index, 4);
+            $col  = $index % 4;
+            $row  = intdiv($index, 4);
             $xPos = 30 + $col * 220;
             $yPos = 30 + $row * 180;
 

@@ -11,7 +11,7 @@ class AddTableMapFieldsAndModule extends Migration
      */
     public function up(): void
     {
-        if (!$this->db->fieldExists('x_pos', 'dinner_tables')) {
+        if (! $this->db->fieldExists('x_pos', 'dinner_tables')) {
             $this->forge->addColumn('dinner_tables', [
                 'x_pos' => [
                     'type'       => 'INT',
@@ -52,8 +52,8 @@ class AddTableMapFieldsAndModule extends Migration
         }
 
         $modulesBuilder = $this->db->table('modules');
-        $moduleExists = $modulesBuilder->where('module_id', 'tables')->countAllResults() > 0;
-        if (!$moduleExists) {
+        $moduleExists   = $modulesBuilder->where('module_id', 'tables')->countAllResults() > 0;
+        if (! $moduleExists) {
             $modulesBuilder->insert([
                 'name_lang_key' => 'module_tables',
                 'desc_lang_key' => 'module_tables_desc',
@@ -63,8 +63,8 @@ class AddTableMapFieldsAndModule extends Migration
         }
 
         $permissionsBuilder = $this->db->table('permissions');
-        $permExists = $permissionsBuilder->where('permission_id', 'tables')->countAllResults() > 0;
-        if (!$permExists) {
+        $permExists         = $permissionsBuilder->where('permission_id', 'tables')->countAllResults() > 0;
+        if (! $permExists) {
             $permissionsBuilder->insert([
                 'permission_id' => 'tables',
                 'module_id'     => 'tables',
@@ -72,8 +72,8 @@ class AddTableMapFieldsAndModule extends Migration
         }
 
         $grantsBuilder = $this->db->table('grants');
-        $grantExists = $grantsBuilder->where('permission_id', 'tables')->where('person_id', 1)->countAllResults() > 0;
-        if (!$grantExists) {
+        $grantExists   = $grantsBuilder->where('permission_id', 'tables')->where('person_id', 1)->countAllResults() > 0;
+        if (! $grantExists) {
             $grantsBuilder->insert([
                 'permission_id' => 'tables',
                 'person_id'     => 1,
@@ -84,15 +84,15 @@ class AddTableMapFieldsAndModule extends Migration
         $tablesCount = $this->db->table('dinner_tables')->where('dinner_table_id >', 2)->countAllResults();
         if ($tablesCount === 0) {
             $sampleTables = [
-                ['name' => 'Bàn 1', 'status' => 0, 'deleted' => 0, 'x_pos' => 30,  'y_pos' => 30,  'seats' => 4, 'shape' => 'square',    'zone' => 'Tầng 1'],
-                ['name' => 'Bàn 2', 'status' => 0, 'deleted' => 0, 'x_pos' => 250, 'y_pos' => 30,  'seats' => 4, 'shape' => 'square',    'zone' => 'Tầng 1'],
-                ['name' => 'Bàn 3', 'status' => 0, 'deleted' => 0, 'x_pos' => 470, 'y_pos' => 30,  'seats' => 2, 'shape' => 'circle',    'zone' => 'Tầng 1'],
-                ['name' => 'Bàn 4', 'status' => 0, 'deleted' => 0, 'x_pos' => 690, 'y_pos' => 30,  'seats' => 6, 'shape' => 'rectangle', 'zone' => 'Tầng 1'],
-                ['name' => 'Bàn 5', 'status' => 0, 'deleted' => 0, 'x_pos' => 30,  'y_pos' => 220, 'seats' => 4, 'shape' => 'square',    'zone' => 'Tầng 1'],
-                ['name' => 'Bàn 6', 'status' => 0, 'deleted' => 0, 'x_pos' => 250, 'y_pos' => 220, 'seats' => 4, 'shape' => 'circle',    'zone' => 'Tầng 1'],
-                ['name' => 'Bàn 7', 'status' => 0, 'deleted' => 0, 'x_pos' => 30,  'y_pos' => 30,  'seats' => 4, 'shape' => 'circle',    'zone' => 'Sân vườn'],
-                ['name' => 'Bàn 8', 'status' => 0, 'deleted' => 0, 'x_pos' => 250, 'y_pos' => 30,  'seats' => 4, 'shape' => 'square',    'zone' => 'Sân vườn'],
-                ['name' => 'Bàn 9', 'status' => 0, 'deleted' => 0, 'x_pos' => 470, 'y_pos' => 30,  'seats' => 6, 'shape' => 'rectangle', 'zone' => 'Sân vườn'],
+                ['name' => 'Bàn 1', 'status' => 0, 'deleted' => 0, 'x_pos' => 30, 'y_pos' => 30, 'seats' => 4, 'shape' => 'square', 'zone' => 'Tầng 1'],
+                ['name' => 'Bàn 2', 'status' => 0, 'deleted' => 0, 'x_pos' => 250, 'y_pos' => 30, 'seats' => 4, 'shape' => 'square', 'zone' => 'Tầng 1'],
+                ['name' => 'Bàn 3', 'status' => 0, 'deleted' => 0, 'x_pos' => 470, 'y_pos' => 30, 'seats' => 2, 'shape' => 'circle', 'zone' => 'Tầng 1'],
+                ['name' => 'Bàn 4', 'status' => 0, 'deleted' => 0, 'x_pos' => 690, 'y_pos' => 30, 'seats' => 6, 'shape' => 'rectangle', 'zone' => 'Tầng 1'],
+                ['name' => 'Bàn 5', 'status' => 0, 'deleted' => 0, 'x_pos' => 30, 'y_pos' => 220, 'seats' => 4, 'shape' => 'square', 'zone' => 'Tầng 1'],
+                ['name' => 'Bàn 6', 'status' => 0, 'deleted' => 0, 'x_pos' => 250, 'y_pos' => 220, 'seats' => 4, 'shape' => 'circle', 'zone' => 'Tầng 1'],
+                ['name' => 'Bàn 7', 'status' => 0, 'deleted' => 0, 'x_pos' => 30, 'y_pos' => 30, 'seats' => 4, 'shape' => 'circle', 'zone' => 'Sân vườn'],
+                ['name' => 'Bàn 8', 'status' => 0, 'deleted' => 0, 'x_pos' => 250, 'y_pos' => 30, 'seats' => 4, 'shape' => 'square', 'zone' => 'Sân vườn'],
+                ['name' => 'Bàn 9', 'status' => 0, 'deleted' => 0, 'x_pos' => 470, 'y_pos' => 30, 'seats' => 6, 'shape' => 'rectangle', 'zone' => 'Sân vườn'],
             ];
 
             $this->db->table('dinner_tables')->insertBatch($sampleTables);

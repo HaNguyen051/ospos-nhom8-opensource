@@ -5,9 +5,13 @@ namespace Tests\Models;
 use App\Models\Dinner_table;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use Config\Database;
 use Tests\Support\DatabaseBootstrapTrait;
 
-class Dinner_tableTest extends CIUnitTestCase
+/**
+ * @internal
+ */
+final class Dinner_tableTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
     use DatabaseBootstrapTrait;
@@ -16,8 +20,7 @@ class Dinner_tableTest extends CIUnitTestCase
     protected $migrateOnce = true;
     protected $seedOnce    = true;
     protected $refresh     = false;
-    protected $namespace   = null;
-
+    protected $namespace;
     private Dinner_table $dinnerTable;
 
     protected function setUp(): void
@@ -34,25 +37,25 @@ class Dinner_tableTest extends CIUnitTestCase
         parent::tearDown();
     }
 
-    public function testExists_AcceptsExistingTable(): void
+    public function testExistsAcceptsExistingTable(): void
     {
         $this->assertTrue($this->dinnerTable->exists(1));
         $this->assertTrue($this->dinnerTable->exists(2));
     }
 
-    public function testSaveValue_AcceptsNewAndUpdatedTable(): void
+    public function testSaveValueAcceptsNewAndUpdatedTable(): void
     {
-        $newId = 99;
-        $saved = $this->dinnerTable->save_value(['name' => 'Bàn Test 99'], $newId);
+        $saved = $this->dinnerTable->save_value(['name' => 'Bàn Test 99'], NEW_ENTRY);
         $this->assertTrue($saved);
-        $this->assertSame('Bàn Test 99', $this->dinnerTable->get_name((string) $newId));
+        $insertedId = (int) Database::connect()->insertID();
+        $this->assertSame('Bàn Test 99', $this->dinnerTable->get_name((string) $insertedId));
 
-        $updated = $this->dinnerTable->save_value(['name' => 'Bàn Test Đổi Tên'], $newId);
+        $updated = $this->dinnerTable->save_value(['name' => 'Bàn Test Đổi Tên'], $insertedId);
         $this->assertTrue($updated);
-        $this->assertSame('Bàn Test Đổi Tên', $this->dinnerTable->get_name((string) $newId));
+        $this->assertSame('Bàn Test Đổi Tên', $this->dinnerTable->get_name((string) $insertedId));
     }
 
-    public function testUpdatePosition_AcceptsValidCoordinates(): void
+    public function testUpdatePositionAcceptsValidCoordinates(): void
     {
         $tableId = $this->dinnerTable->saveTable([
             'name'  => 'Bàn Vị Trí',
@@ -72,7 +75,7 @@ class Dinner_tableTest extends CIUnitTestCase
         $this->assertSame(320, (int) $details['y_pos']);
     }
 
-    public function testChangeStatus_TogglesBetweenEmptyAndOccupied(): void
+    public function testChangeStatusTogglesBetweenEmptyAndOccupied(): void
     {
         $tableId = $this->dinnerTable->saveTable([
             'name'  => 'Bàn Trạng Thái',
@@ -90,7 +93,7 @@ class Dinner_tableTest extends CIUnitTestCase
         $this->assertFalse($this->dinnerTable->is_occupied($tableId));
     }
 
-    public function testGetZones_ReturnsList(): void
+    public function testGetZonesReturnsList(): void
     {
         $this->dinnerTable->saveTable([
             'name'  => 'Bàn Khu Vực A',
@@ -104,7 +107,7 @@ class Dinner_tableTest extends CIUnitTestCase
         $this->assertContains('Khu VIP', $zones);
     }
 
-    public function testGetActiveTablesWithSales_ReturnsTablesAndStats(): void
+    public function testGetActiveTablesWithSalesReturnsTablesAndStats(): void
     {
         $result = $this->dinnerTable->getActiveTablesWithSales('all');
 
@@ -117,7 +120,7 @@ class Dinner_tableTest extends CIUnitTestCase
         $this->assertArrayHasKey('occupancy_rate', $result['stats']);
     }
 
-    public function testAutoArrangePositions_ArrangesTables(): void
+    public function testAutoArrangePositionsArrangesTables(): void
     {
         $this->assertTrue($this->dinnerTable->autoArrangePositions('all'));
     }
