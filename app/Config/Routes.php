@@ -40,3 +40,14 @@ $routes->add('reports/specific_customers', 'Reports::specific_customer_input');
 $routes->add('reports/specific_employees', 'Reports::specific_employee_input');
 $routes->add('reports/specific_discounts', 'Reports::specific_discount_input');
 $routes->add('reports/specific_suppliers', 'Reports::specific_supplier_input');
+
+$routes->get('tables', 'Tables::getIndex');
+$routes->get('tables/tables-json', 'Tables::getTablesJson');
+$routes->get('tables/select/(:num)', 'Tables::getSelect/$1');
+$routes->get('tables/details/(:num)', 'Tables::getDetails/$1');
+$routes->post('tables/save-position', 'Tables::postSavePosition');
+$routes->post('tables/save-table', 'Tables::postSaveTable');
+$routes->post('tables/delete-table/(:num)', 'Tables::postDeleteTable/$1');
+$routes->post('tables/change-status', 'Tables::postChangeStatus');
+$routes->post('tables/release/(:num)', 'Tables::postRelease/$1');
+$routes->post('tables/auto-arrange', 'Tables::postAutoArrange');
