@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'அனைத்தும்',
     'authority'                               => 'அதிகாரம்',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'ரத்து செய்யப்பட்டது',
     'categories'                              => 'வகைகள்',
     'categories_summary_report'               => 'வகைகளின் சுருக்க அறிக்கை',

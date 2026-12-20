@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Vše',
     'authority'                               => '',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'Zrušené',
     'categories'                              => 'Kategorie',
     'categories_summary_report'               => 'Přehled dle kategorií',

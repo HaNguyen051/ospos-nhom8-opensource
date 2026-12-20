@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Semua',
     'authority'                               => 'Otoritas',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'Dibatalkan',
     'categories'                              => 'Kategori',
     'categories_summary_report'               => 'Laporan Ringkasan Kategori',

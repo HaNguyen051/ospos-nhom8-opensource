@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'הכול',
     'authority'                               => 'הרשאות',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'מבוטל',
     'categories'                              => 'קטגוריות',
     'categories_summary_report'               => 'דוח סיכום קטגוריות',

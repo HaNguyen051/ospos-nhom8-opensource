@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Hamısı',
     'authority'                               => 'Səlahiyyət',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'Ləğv Edilmiş',
     'categories'                              => 'Kateqoriyalar',
     'categories_summary_report'               => 'Kateqoriyaların Yekun Hesabatı',

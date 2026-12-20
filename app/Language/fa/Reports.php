@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'همه',
     'authority'                               => 'قدرت',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'لغو شد',
     'categories'                              => 'دسته بندی ها',
     'categories_summary_report'               => 'گزارش خلاصه دسته‌ها',

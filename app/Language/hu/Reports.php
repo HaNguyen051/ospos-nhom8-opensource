@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Összes',
     'authority'                               => '',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => '',
     'categories'                              => 'Kategóriák',
     'categories_summary_report'               => 'Kategóriák összegző riport',

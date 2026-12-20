@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Alla',
     'authority'                               => 'Auktoritet',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'Avbrutna',
     'categories'                              => 'Kategorier',
     'categories_summary_report'               => 'Sammanfattningsrapport för Kategorier',

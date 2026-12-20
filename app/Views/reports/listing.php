@@ -62,9 +62,8 @@ if (isset($error)) {
                     }
                 }
                 if (in_array('reports_sales', $permission_ids, true)) {
-                    $cafe_sales_label = lang('Reports.sales_and_best_selling_items_report');
                 ?>
-                    <a class="list-group-item" href="<?= esc(site_url('reports/summary_cafe_sales')) ?>"><?= esc($cafe_sales_label) ?></a>
+                    <a class="list-group-item" href="<?= esc(site_url('reports/summary_cafe_sales')) ?>"><?= lang('Reports.cafe_sales_summary_report') ?></a>
                 <?php
                 }
                 ?>

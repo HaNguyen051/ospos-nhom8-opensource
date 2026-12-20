@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Все',
     'authority'                               => 'Полномочия',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'Отменено',
     'categories'                              => 'Категории',
     'categories_summary_report'               => 'Сводный отчет по категориям',

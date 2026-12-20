@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Tümü',
     'authority'                               => 'Yetki',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'İptal edildi',
     'categories'                              => 'Kategoriler',
     'categories_summary_report'               => 'Kategori Özet Raporu',

@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Svi',
     'authority'                               => 'Ovlašćenja',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'Otkazano',
     'categories'                              => 'Kategorije',
     'categories_summary_report'               => 'Zbirni izvještaj po kategorijama',

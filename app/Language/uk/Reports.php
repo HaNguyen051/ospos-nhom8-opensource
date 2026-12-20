@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Все',
     'authority'                               => 'Управління',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'Скасовано',
     'categories'                              => 'Категорії',
     'categories_summary_report'               => 'Звіт категорій',

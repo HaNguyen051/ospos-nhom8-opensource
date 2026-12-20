@@ -3,6 +3,7 @@
 return [
     'all' => 'ทั้งหมด',
     'authority' => 'ผู้ได้รับอนุญาติ',
+    'cafe_sales_summary_report' => '',
     'canceled' => 'ถูกยกเลิก',
     'categories' => 'หมวดหมู่',
     'categories_summary_report' => 'รายงานสรุปหมวดหมู่',

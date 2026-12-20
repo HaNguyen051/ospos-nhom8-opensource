@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'Tous',
     'authority'                               => 'Autorité',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'Annulé',
     'categories'                              => 'Catégories',
     'categories_summary_report'               => 'Rapport sommaire des catégories',

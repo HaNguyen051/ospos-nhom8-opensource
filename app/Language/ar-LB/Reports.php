@@ -3,6 +3,7 @@
 return [
     'all'                                     => 'الكل',
     'authority'                               => 'السلطة',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => 'ملغى',
     'categories'                              => 'التصنيفات',
     'categories_summary_report'               => 'تقرير ملخص التصنيفات',

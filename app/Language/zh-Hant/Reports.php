@@ -3,6 +3,7 @@
 return [
     'all'                                     => '全部',
     'authority'                               => '機關',
+    'cafe_sales_summary_report'               => '',
     'canceled'                                => '取消',
     'categories'                              => '類別',
     'categories_summary_report'               => '分類摘要報告',
