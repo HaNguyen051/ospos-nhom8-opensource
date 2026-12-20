@@ -70,7 +70,7 @@
                     <?php
                     $shortDescription = trim((string) ($item['description'] ?? ''));
                     if (! empty($item['item_note'])) {
-                        $shortDescription = ($shortDescription !== '' ? $shortDescription . ' · ' : '') . lang('Sales.item_note') . ': ' . $item['item_note'];
+                        $shortDescription = ($shortDescription !== '' ? $shortDescription . ' · ' : '') . lang('Sales.item_note') . ': ' . html_entity_decode((string) $item['item_note'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
                     }
                     ?>
                     <td colspan="2"><?= esc($shortDescription) ?></td>

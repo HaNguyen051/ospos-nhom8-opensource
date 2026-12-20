@@ -81,7 +81,7 @@
                 </tr>
                 <?php if (! empty($item['item_note'])): ?>
                     <tr>
-                        <td colspan="4"><?= esc(lang('Sales.item_note') . ': ' . $item['item_note']) ?></td>
+                        <td colspan="4"><?= esc(lang('Sales.item_note') . ': ' . html_entity_decode((string) $item['item_note'], ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?></td>
                     </tr>
                 <?php endif; ?>
                 <tr>

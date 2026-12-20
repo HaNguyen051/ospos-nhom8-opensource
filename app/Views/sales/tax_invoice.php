@@ -161,7 +161,7 @@ if (isset($error_message)) {
                 </tr>
                 <?php if (! empty($item['item_note'])): ?>
                     <tr class="item-row">
-                        <td colspan="<?= $invoice_columns ?>"><?= esc(lang('Sales.item_note') . ': ' . $item['item_note']) ?></td>
+                        <td colspan="<?= $invoice_columns ?>"><?= esc(lang('Sales.item_note') . ': ' . html_entity_decode((string) $item['item_note'], ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?></td>
                     </tr>
                 <?php endif; ?>
                 <?php if ($item['is_serialized'] || $item['allow_alt_description'] && !empty($item['description'])) { ?>

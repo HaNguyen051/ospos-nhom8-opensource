@@ -15,6 +15,9 @@ use CodeIgniter\Session\Session;
 use App\Models\Stock_location;
 use Config\OSPOS;
 use ReflectionException;
+use function html_entity_decode;
+use const ENT_HTML5;
+use const ENT_QUOTES;
 
 /**
  * Sale library
@@ -1057,8 +1060,8 @@ class Sale_lib
         $stock_type = $item_info->stock_type;
         $itemSize = trim((string) $itemSize);
         $itemSize = $itemSize === '' ? null : substr($itemSize, 0, 16);
-        $itemNote = trim((string) $itemNote);
-        $itemNote = $itemNote === '' ? null : substr($itemNote, 0, 255);
+        $itemNote = trim(html_entity_decode((string) $itemNote, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $itemNote = $itemNote === '' ? null : (function_exists('mb_substr') ? mb_substr($itemNote, 0, 255) : substr($itemNote, 0, 255));
         $sizePriceDelta = $sizePriceDelta === null || trim($sizePriceDelta) === '' ? '0.0' : $sizePriceDelta;
         $sizePriceDelta = bccomp($sizePriceDelta, '0') < 0 ? '0.0' : number_format((float) $sizePriceDelta, totals_decimals(), '.', '');
 
@@ -1309,8 +1312,10 @@ class Sale_lib
                 $sizePriceDelta = (string) ($line['size_price_delta'] ?? '0.0');
             }
             if ($itemNote !== null) {
-                $itemNote = trim($itemNote);
-                $line['item_note'] = $itemNote === '' ? null : substr($itemNote, 0, 255);
+                $itemNote = trim(html_entity_decode($itemNote, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                $line['item_note'] = $itemNote === ''
+                    ? null
+                    : (function_exists('mb_substr') ? mb_substr($itemNote, 0, 255) : substr($itemNote, 0, 255));
             }
 
             if ($discount_type != null) {

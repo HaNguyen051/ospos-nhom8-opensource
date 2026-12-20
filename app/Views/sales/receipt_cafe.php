@@ -89,7 +89,7 @@ if ($companyName === '') {
         $description  = trim((string) ($item['description'] ?? ''));
         $serialNumber = trim((string) ($item['serialnumber'] ?? ''));
         $itemSize = trim((string) ($item['item_size'] ?? ''));
-        $itemNote = trim((string) ($item['item_note'] ?? ''));
+        $itemNote = trim(html_entity_decode((string) ($item['item_note'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         $effectivePrice = bcadd((string) ($item['price'] ?? '0'), (string) ($item['size_price_delta'] ?? '0'));
         ?>
       <tr>

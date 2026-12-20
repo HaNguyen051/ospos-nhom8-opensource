@@ -23,6 +23,9 @@ use App\Models\Tokens\Token_invoice_sequence;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Services;
 use Config\OSPOS;
+use function html_entity_decode;
+use const ENT_HTML5;
+use const ENT_QUOTES;
 use ReflectionException;
 use stdClass;
 
@@ -583,7 +586,10 @@ class Sales extends Secure_Controller
         $item_location = $this->sale_lib->get_sale_location();
         $itemSize = $this->request->getPost('item_size', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
         $itemSize = in_array($itemSize, ['S', 'M', 'L'], true) ? $itemSize : 'M';
-        $itemNote = $this->request->getPost('item_note', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $itemNote = $this->request->getPost('item_note');
+        $itemNote = $itemNote === null
+            ? null
+            : trim(html_entity_decode((string) $itemNote, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         $sizePriceDelta = $this->request->getPost('size_price_delta');
         $sizePriceDelta = $sizePriceDelta !== null && $sizePriceDelta !== ''
             ? parse_decimals($sizePriceDelta)
@@ -678,7 +684,10 @@ class Sales extends Secure_Controller
             $discount = $discount ?: 0;
             $itemSize = $this->request->getPost('item_size', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
             $itemSize = in_array($itemSize, ['S', 'M', 'L'], true) ? $itemSize : 'M';
-            $itemNote = $this->request->getPost('item_note', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+            $itemNote = $this->request->getPost('item_note');
+            $itemNote = $itemNote === null
+                ? null
+                : trim(html_entity_decode((string) $itemNote, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
             $sizePriceDelta = $this->request->getPost('size_price_delta');
             $sizePriceDelta = $sizePriceDelta !== null && $sizePriceDelta !== ''
                 ? parse_decimals($sizePriceDelta)

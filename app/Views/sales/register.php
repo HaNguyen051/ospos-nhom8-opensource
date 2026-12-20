@@ -187,7 +187,7 @@ helper('url');
                                     <?= form_input(['name' => 'name', 'id' => 'name', 'class' => 'form-control input-sm', 'value' => $item['name'], 'tabindex' => ++$tabindex]) ?>
                                     <div class="form-inline" style="margin-top: 4px;">
                                         <?= form_dropdown('item_size', ['S' => 'S', 'M' => 'M', 'L' => 'L'], $item['item_size'] ?? 'M', ['class' => 'form-control input-sm']) ?>
-                                        <?= form_input(['name' => 'item_note', 'class' => 'form-control input-sm', 'maxlength' => 255, 'placeholder' => lang('Sales.item_note_placeholder'), 'value' => $item['item_note'] ?? '', 'onClick' => 'this.select();']) ?>
+                                        <?= form_input(['name' => 'item_note', 'class' => 'form-control input-sm', 'maxlength' => 255, 'placeholder' => lang('Sales.item_note_placeholder'), 'value' => html_entity_decode((string) ($item['item_note'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), 'onClick' => 'this.select();']) ?>
                                     </div>
                                 </td>
                             <?php } else { ?>
@@ -208,7 +208,7 @@ helper('url');
                                             'class'       => 'form-control input-sm',
                                             'maxlength'   => 255,
                                             'placeholder' => lang('Sales.item_note_placeholder'),
-                                            'value'       => $item['item_note'] ?? '',
+                                            'value'       => html_entity_decode((string) ($item['item_note'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
                                             'onClick'     => 'this.select();'
                                         ]) ?>
                                     </div>

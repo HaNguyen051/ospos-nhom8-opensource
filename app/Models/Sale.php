@@ -8,6 +8,9 @@ use CodeIgniter\Model;
 use App\Libraries\Sale_lib;
 use Config\OSPOS;
 use ReflectionException;
+use function html_entity_decode;
+use const ENT_HTML5;
+use const ENT_QUOTES;
 
 /**
  * Sale class
@@ -641,7 +644,9 @@ class Sale extends Model
                 'print_option'       => $itemData['print_option'],
                 'item_size'          => $itemData['item_size'] ?? null,
                 'size_price_delta'   => $itemData['size_price_delta'] ?? 0,
-                'item_note'          => isset($itemData['item_note']) ? character_limiter($itemData['item_note'], 255) : null
+                'item_note'          => isset($itemData['item_note'])
+                    ? character_limiter(trim(html_entity_decode((string) $itemData['item_note'], ENT_QUOTES | ENT_HTML5, 'UTF-8')), 255)
+                    : null
             ];
 
             $builder = $this->db->table('sales_items');
