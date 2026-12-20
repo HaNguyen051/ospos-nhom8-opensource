@@ -190,21 +190,25 @@ class Dinner_table extends Model
         }
 
         $itemsBuilder = $this->db->table('sales_items');
-        $itemsBuilder->select('sales_items.quantity_purchased, sales_items.item_unit_price, sales_items.discount_percent, items.name AS item_name');
+        $itemsBuilder->select('sales_items.quantity_purchased, sales_items.item_unit_price, sales_items.discount, sales_items.discount_type, items.name AS item_name');
         $itemsBuilder->join('items', 'items.item_id = sales_items.item_id', 'left');
         $itemsBuilder->where('sales_items.sale_id', $sale['sale_id']);
         $itemsBuilder->orderBy('sales_items.line', 'ASC');
-        $saleItems = $itemsBuilder->get()->getResultArray();
+        $itemsResult = $itemsBuilder->get();
+        $saleItems   = $itemsResult ? $itemsResult->getResultArray() : [];
 
         $subtotal       = 0.0;
         $totalItems     = 0;
         $formattedItems = [];
 
         foreach ($saleItems as $item) {
-            $qty       = (float) $item['quantity_purchased'];
-            $price     = (float) $item['item_unit_price'];
-            $discount  = (float) $item['discount_percent'];
-            $lineTotal = $qty * $price * (1 - $discount / 100);
+            $qty          = (float) $item['quantity_purchased'];
+            $price        = (float) $item['item_unit_price'];
+            $discount     = (float) $item['discount'];
+            $discountType = (int) ($item['discount_type'] ?? 0);
+            $lineTotal    = $discountType === FIXED
+                ? max(0.0, ($qty * $price) - $discount)
+                : $qty * $price * (1 - $discount / 100);
 
             $subtotal += $lineTotal;
             $totalItems += $qty;
