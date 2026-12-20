@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Értékesítési típus',
     'sales'                                   => 'Értékesítés',
     'sales_amount'                            => 'Sales amount',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Sales Summary Report',
     'sales_taxes'                             => '',
     'sales_taxes_summary_report'              => '',

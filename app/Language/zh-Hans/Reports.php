@@ -106,6 +106,7 @@ return [
     'sale_type'                               => '銷售類型',
     'sales'                                   => '銷售',
     'sales_amount'                            => '總銷售額',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => '銷售摘要報告',
     'sales_taxes'                             => '',
     'sales_taxes_summary_report'              => '',

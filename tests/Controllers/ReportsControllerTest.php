@@ -175,6 +175,36 @@ class ReportsControllerTest extends CIUnitTestCase
         $response->assertStatus(200);
     }
 
+    public function testSummaryCafeSales_RequiresSalesReportGrant(): void
+    {
+        $employeeId = $this->createNonAdminEmployee([
+            'grants' => [
+                ['permission_id' => 'reports_customers', 'menu_group' => 'home'],
+            ],
+        ]);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/reports/summary_cafe_sales');
+
+        $response->assertRedirect();
+        $this->assertStringContainsString('no_access', $response->getRedirectUrl());
+    }
+
+    public function testSummaryCafeSales_AcceptsSalesReportGrant(): void
+    {
+        $employeeId = $this->createNonAdminEmployee([
+            'grants' => [
+                ['permission_id' => 'reports', 'menu_group' => 'home'],
+                ['permission_id' => 'reports_sales', 'menu_group' => 'home'],
+            ],
+        ]);
+        $this->loginAs($employeeId);
+
+        $response = $this->get('/reports/summary_cafe_sales');
+
+        $response->assertStatus(200);
+    }
+
     /**
      * An employee with the base reports grant plus a submodule grant must be
      * able to access the base /reports listing route (no submodule id derivable).

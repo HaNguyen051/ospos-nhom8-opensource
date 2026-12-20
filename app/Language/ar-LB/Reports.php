@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'طريقة البيع',
     'sales'                                   => 'بيع',
     'sales_amount'                            => 'كمية المبيعات',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'تقرير ملخص المبيعات',
     'sales_taxes'                             => 'ضرائب المبيعات',
     'sales_taxes_summary_report'              => 'تقرير ملخص ضرائب المبيعات',

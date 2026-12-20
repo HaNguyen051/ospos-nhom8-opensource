@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'סוג עסקה',
     'sales'                                   => 'עסקאות',
     'sales_amount'                            => 'סכום העסקאות',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'דוח סיכום עסקאות',
     'sales_taxes'                             => 'מיסי מכירות',
     'sales_taxes_summary_report'              => 'דוח סיכום מס על מכירות',

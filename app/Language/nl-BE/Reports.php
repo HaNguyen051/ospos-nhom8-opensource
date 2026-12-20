@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Type',
     'sales'                                   => 'Verkoop',
     'sales_amount'                            => 'Verkoopbedrag',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Overzicht Verkoop',
     'sales_taxes'                             => 'VAT',
     'sales_taxes_summary_report'              => 'VAT Rapport',

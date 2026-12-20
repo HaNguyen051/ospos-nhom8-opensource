@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Verkaufs-Typ',
     'sales'                                   => 'Verkäufe',
     'sales_amount'                            => 'Umsatz',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Bericht: Umsatz (summarisch)',
     'sales_taxes'                             => '',
     'sales_taxes_summary_report'              => '',

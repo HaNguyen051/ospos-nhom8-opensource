@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Transactie soort',
     'sales'                                   => 'Transacties',
     'sales_amount'                            => 'Transacties aantal',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Transacties overzicht rapport',
     'sales_taxes'                             => 'Verkoopbelastingen',
     'sales_taxes_summary_report'              => 'Verkoopbelastingen overzicht rapport',

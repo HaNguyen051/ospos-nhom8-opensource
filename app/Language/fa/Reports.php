@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'نوع معامله',
     'sales'                                   => 'معاملات',
     'sales_amount'                            => 'مقدار معاملات',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'گزارش خلاصه معاملات',
     'sales_taxes'                             => 'مالیات فروش',
     'sales_taxes_summary_report'              => 'گزارش خلاصه مالیات بر فروش',

@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Тип продажи',
     'sales'                                   => 'Продажи',
     'sales_amount'                            => 'Сумма продаж',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Сводный отчет о транзакциях',
     'sales_taxes'                             => 'Налоги с продаж',
     'sales_taxes_summary_report'              => 'Сводный отчет о налогах с продаж',

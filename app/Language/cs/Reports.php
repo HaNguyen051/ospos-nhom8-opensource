@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Typ transakce',
     'sales'                                   => 'Transakce',
     'sales_amount'                            => 'Množství transakcí',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Přehled podle transakcí',
     'sales_taxes'                             => '',
     'sales_taxes_summary_report'              => '',
