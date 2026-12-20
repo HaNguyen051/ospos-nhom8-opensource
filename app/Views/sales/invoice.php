@@ -143,15 +143,29 @@ if ($include_hsn) {
                     <?php if ($include_hsn): ?>
                         <td style="text-align: center;"><?= esc($item['hsn_code']) ?></td>
                     <?php endif; ?>
-                    <td class="item-name"><?= ($item['is_serialized'] || $item['allow_alt_description']) && !empty($item['description']) ? esc($item['description']) : esc($item['name'] . ' ' . $item['attribute_values']) ?></td>
+                    <?php
+                    $invoiceItemName = ($item['is_serialized'] || $item['allow_alt_description']) && ! empty($item['description'])
+                        ? $item['description']
+                        : $item['name'] . ' ' . $item['attribute_values'];
+                    if (! empty($item['item_size'])) {
+                        $invoiceItemName .= ' - ' . lang('Sales.item_size') . ': ' . $item['item_size'];
+                    }
+                    $effectivePrice = bcadd((string) $item['price'], (string) ($item['size_price_delta'] ?? '0'));
+                    ?>
+                    <td class="item-name"><?= esc($invoiceItemName) ?></td>
                     <td style="text-align: center;"><?= to_quantity_decimals($item['quantity']) ?></td>
-                    <td><?= to_currency($item['price']) ?></td>
+                    <td><?= to_currency($effectivePrice) ?></td>
                     <td style="text-align: center;"><?= ($item['discount_type'] == FIXED) ? to_currency($item['discount']) : to_decimals($item['discount']) . '%' ?></td>
                     <?php if ($discount > 0): ?>
                         <td style="text-align: center;"><?= to_currency($item['discounted_total'] / $item['quantity']) ?></td>
                     <?php endif; ?>
                     <td style="border-right: solid 1px; text-align: right;"><?= to_currency($item['discounted_total']) ?></td>
                 </tr>
+                <?php if (! empty($item['item_note'])): ?>
+                    <tr class="item-row">
+                        <td colspan="<?= $invoice_columns ?>"><?= esc(lang('Sales.item_note') . ': ' . html_entity_decode((string) $item['item_note'], ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?></td>
+                    </tr>
+                <?php endif; ?>
                 <?php if ($item['is_serialized']) { ?>
                     <tr class="item-row">
                         <td class="item-description" colspan="<?= $invoice_columns - 1 ?>"></td>

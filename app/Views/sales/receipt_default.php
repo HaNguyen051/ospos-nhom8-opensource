@@ -64,17 +64,32 @@
             if ($item['print_option'] == PRINT_YES) {
         ?>
                 <tr>
-                    <td><?= esc(ucfirst($item['name'] . ' ' . $item['attribute_values'])) ?></td>
-                    <td><?= to_currency($item['price']) ?></td>
+                    <?php
+                    $effectivePrice = bcadd((string) $item['price'], (string) ($item['size_price_delta'] ?? '0'));
+                    $itemDisplayName = ucfirst($item['name'] . ' ' . $item['attribute_values']);
+                    if (! empty($item['item_size'])) {
+                        $itemDisplayName .= ' - ' . lang('Sales.item_size') . ': ' . $item['item_size'];
+                    }
+                    ?>
+                    <td><?= esc($itemDisplayName) ?></td>
+                    <td><?= to_currency($effectivePrice) ?></td>
                     <td><?= to_quantity_decimals($item['quantity']) ?></td>
                     <td class="total-value"><?= to_currency($item[($config['receipt_show_total_discount'] ? 'total' : 'discounted_total')]) ?></td>
                     <?php if ($config['receipt_show_tax_ind']) { ?>
                         <td><?= esc($item['taxed_flag']) ?></td>
                     <?php } ?>
                 </tr>
+                <?php if (! empty($item['item_note'])): ?>
+                    <tr>
+                        <td colspan="4"><?= esc(lang('Sales.item_note') . ': ' . html_entity_decode((string) $item['item_note'], ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?></td>
+                    </tr>
+                <?php endif; ?>
                 <tr>
                     <?php if ($config['receipt_show_description']) { ?>
-                        <td colspan="2"><?= esc($item['description']) ?></td>
+                        <?php
+                        $receiptDescription = trim((string) ($item['description'] ?? ''));
+                        ?>
+                        <td colspan="2"><?= esc($receiptDescription) ?></td>
                     <?php } ?>
 
                     <?php if ($config['receipt_show_serialnumber']) { ?>

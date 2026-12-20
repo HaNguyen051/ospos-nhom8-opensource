@@ -23,6 +23,9 @@ use App\Models\Tokens\Token_invoice_sequence;
 use CodeIgniter\HTTP\ResponseInterface;
 use Config\Services;
 use Config\OSPOS;
+use function html_entity_decode;
+use const ENT_HTML5;
+use const ENT_QUOTES;
 use ReflectionException;
 use stdClass;
 
@@ -581,6 +584,17 @@ class Sales extends Secure_Controller
         $mode = $this->sale_lib->get_mode();
         $quantity = ($mode == 'return') ? -$quantity : $quantity;
         $item_location = $this->sale_lib->get_sale_location();
+        $itemSize = $this->request->getPost('item_size', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $itemSize = in_array($itemSize, ['S', 'M', 'L'], true) ? $itemSize : 'M';
+        $itemNote = $this->request->getPost('item_note');
+        $itemNote = $itemNote === null
+            ? null
+            : trim(html_entity_decode((string) $itemNote, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $sizePriceDelta = $this->request->getPost('size_price_delta');
+        $sizePriceDelta = $sizePriceDelta !== null && $sizePriceDelta !== ''
+            ? parse_decimals($sizePriceDelta)
+            : '0';
+        $sizePriceDelta = $sizePriceDelta === false ? '0' : (string) $sizePriceDelta;
 
         if ($mode == 'return' && $this->sale->isValidReceipt($item_id_or_number_or_item_kit_or_receipt)) {
             $this->sale_lib->return_entire_sale($item_id_or_number_or_item_kit_or_receipt);
@@ -606,7 +620,7 @@ class Sales extends Secure_Controller
             $print_option = PRINT_ALL; // Always include in list of items on invoice // TODO: This variable is never used in the code
 
             if (!empty($kit_item_id)) {
-                if (!$this->sale_lib->add_item($kit_item_id, $item_location, $quantity, $discount, $discount_type, PRICE_MODE_KIT, $kit_price_option, $kit_print_option, $price)) {
+                if (!$this->sale_lib->add_item($kit_item_id, $item_location, $quantity, $discount, $discount_type, PRICE_MODE_KIT, $kit_price_option, $kit_print_option, $price, null, null, null, false, null, null, $itemSize, $sizePriceDelta, $itemNote)) {
                     $data['error'] = lang('Sales.unable_to_add_item');
                 } else {
                     $data['warning'] = $this->sale_lib->out_of_stock($item_kit_id, $item_location);
@@ -615,13 +629,13 @@ class Sales extends Secure_Controller
 
             // Add item kit items to order
             $stock_warning = null;
-            if (!$this->sale_lib->add_item_kit($item_id_or_number_or_item_kit_or_receipt, $item_location, $discount, $discount_type, $kit_price_option, $kit_print_option, $stock_warning)) {
+            if (!$this->sale_lib->add_item_kit($item_id_or_number_or_item_kit_or_receipt, $item_location, $discount, $discount_type, $kit_price_option, $kit_print_option, $stock_warning, $itemSize, $sizePriceDelta, $itemNote)) {
                 $data['error'] = lang('Sales.unable_to_add_item');
             } elseif ($stock_warning != null) {
                 $data['warning'] = $stock_warning;
             }
         } else {
-            if ($item_id_or_number_or_item_kit_or_receipt == '' || !$this->sale_lib->add_item($item_id_or_number_or_item_kit_or_receipt, $item_location, $quantity, $discount, $discount_type, PRICE_MODE_STANDARD, null, null, $price)) {
+            if ($item_id_or_number_or_item_kit_or_receipt == '' || !$this->sale_lib->add_item($item_id_or_number_or_item_kit_or_receipt, $item_location, $quantity, $discount, $discount_type, PRICE_MODE_STANDARD, null, null, $price, null, null, null, false, null, null, $itemSize, $sizePriceDelta, $itemNote)) {
                 $data['error'] = lang('Sales.unable_to_add_item');
             } else {
                 $data['warning'] = $this->sale_lib->out_of_stock($item_id_or_number_or_item_kit_or_receipt, $item_location);
@@ -668,6 +682,17 @@ class Sales extends Secure_Controller
                 ? parse_quantity($this->request->getPost('discount'))
                 : parse_decimals($this->request->getPost('discount'));
             $discount = $discount ?: 0;
+            $itemSize = $this->request->getPost('item_size', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+            $itemSize = in_array($itemSize, ['S', 'M', 'L'], true) ? $itemSize : 'M';
+            $itemNote = $this->request->getPost('item_note');
+            $itemNote = $itemNote === null
+                ? null
+                : trim(html_entity_decode((string) $itemNote, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            $sizePriceDelta = $this->request->getPost('size_price_delta');
+            $sizePriceDelta = $sizePriceDelta !== null && $sizePriceDelta !== ''
+                ? parse_decimals($sizePriceDelta)
+                : '0';
+            $sizePriceDelta = $sizePriceDelta === false ? '0' : (string) $sizePriceDelta;
 
             // Return mode legitimately uses negative quantities for refunds
             if ($this->sale_lib->get_mode() != 'return' && $quantity < 0) {
@@ -700,7 +725,7 @@ class Sales extends Secure_Controller
                 ? parse_decimals($this->request->getPost('discounted_total') ?? '')
                 : null;
 
-            $this->sale_lib->edit_item($line, $description, $serialnumber, $quantity, $discount, $discount_type, $price, $discounted_total);
+            $this->sale_lib->edit_item($line, $description, $serialnumber, $quantity, $discount, $discount_type, $price, $discounted_total, $itemSize, $sizePriceDelta, $itemNote);
 
             $this->sale_lib->empty_payments();
 
