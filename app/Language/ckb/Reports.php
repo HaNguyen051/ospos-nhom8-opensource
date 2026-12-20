@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'جۆری مامەڵە',
     'sales'                                   => 'مامەڵەکان',
     'sales_amount'                            => 'بڕی مامەڵەکان',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'ڕاپۆرتی پوختەی مامەڵەکان',
     'sales_taxes'                             => 'باجی فرۆشتن',
     'sales_taxes_summary_report'              => 'ڕاپۆرتی پوختەی باجی فرۆشتن',

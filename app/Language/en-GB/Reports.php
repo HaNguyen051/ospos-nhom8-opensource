@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Transactions Type',
     'sales'                                   => 'Transactions',
     'sales_amount'                            => 'Transactions amount',
+    'sales_and_best_selling_items_report'     => 'Sales and Best-Selling Items Report',
     'sales_summary_report'                    => 'Transactions Summary Report',
     'sales_taxes'                             => 'Sales Taxes',
     'sales_taxes_summary_report'              => 'Sales Taxes Summary Report',

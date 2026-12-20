@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Əməliyyat Növü',
     'sales'                                   => 'Əməliyyatlar',
     'sales_amount'                            => 'Əməliyyatların Məbləği',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Əməliyyatların Yekun Hesabatı',
     'sales_taxes'                             => 'Satış Vergiləri',
     'sales_taxes_summary_report'              => 'Satış Vergilərinin Yekun Hesabatı',

@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Kiểu giao dịch',
     'sales'                                   => 'Giao dịch',
     'sales_amount'                            => 'Tổng giao dịch',
+    'sales_and_best_selling_items_report'     => 'Báo cáo doanh thu và món bán chạy',
     'sales_summary_report'                    => 'Báo cáo tổng thể Giao dịch',
     'sales_taxes'                             => 'Thuế bán hàng',
     'sales_taxes_summary_report'              => 'Báo cáo tổng thể về thuế bán hàng',

@@ -106,6 +106,7 @@ return [
     'sale_type'                               => '',
     'sales'                                   => '',
     'sales_amount'                            => '',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => '',
     'sales_taxes'                             => '',
     'sales_taxes_summary_report'              => '',

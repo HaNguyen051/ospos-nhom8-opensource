@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Tip prodaje',
     'sales'                                   => 'Prodaje',
     'sales_amount'                            => 'Iznos transakcija',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Zbirni izvještaj prodaje',
     'sales_taxes'                             => 'Porez na promet',
     'sales_taxes_summary_report'              => 'Zbirni izvještaj poreza na promet',

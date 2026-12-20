@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Satış Türü',
     'sales'                                   => 'Satış',
     'sales_amount'                            => 'Satış tutarı',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Satış Özet Raporu',
     'sales_taxes'                             => 'Satış vergileri',
     'sales_taxes_summary_report'              => 'Satış Vergileri Özet Raporu',

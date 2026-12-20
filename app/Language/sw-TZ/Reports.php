@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Aina ya Muamala',
     'sales'                                   => 'Miamala',
     'sales_amount'                            => 'Kiasi cha Miamala',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Ripoti ya Muhtasari wa Miamala',
     'sales_taxes'                             => 'Kodi ya Mauzo',
     'sales_taxes_summary_report'              => 'Ripoti ya Muhtasari wa Kodi ya Mauzo',

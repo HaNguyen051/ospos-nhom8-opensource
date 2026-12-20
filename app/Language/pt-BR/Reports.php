@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Tipo Venda',
     'sales'                                   => 'Venda',
     'sales_amount'                            => 'Montante de venda',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Relatório Resumo de Vendas',
     'sales_taxes'                             => 'Impostos sobre vendas',
     'sales_taxes_summary_report'              => 'Relatório de Resumo de Impostos sobre Vendas',

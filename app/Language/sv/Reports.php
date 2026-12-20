@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Typ av transaktion',
     'sales'                                   => 'Transaktioner',
     'sales_amount'                            => 'Transaktionsbelopp',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Sammanfattningsrapport för transaktioner',
     'sales_taxes'                             => 'Moms',
     'sales_taxes_summary_report'              => 'Sammanfattningsrapport om försäljningsskatt',

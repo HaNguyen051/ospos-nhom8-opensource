@@ -106,6 +106,7 @@ return [
     'sale_type'                               => 'Jenis Penjualan',
     'sales'                                   => 'Penjualan',
     'sales_amount'                            => 'Jumlah Penjualan',
+    'sales_and_best_selling_items_report'     => '',
     'sales_summary_report'                    => 'Laporan Ringkasan Penjualan',
     'sales_taxes'                             => 'Pajak Penjualan',
     'sales_taxes_summary_report'              => 'Laporan Ringkasan Pajak Penjualan',

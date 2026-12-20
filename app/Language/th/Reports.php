@@ -106,6 +106,7 @@ return [
     'sale_type' => 'ชนิดของการขาย',
     'sales' => 'ขาย',
     'sales_amount' => 'จำนวนขาย',
+    'sales_and_best_selling_items_report' => '',
     'sales_summary_report' => 'รายงานสรุปการขาย',
     'sales_taxes' => 'ภาษีขาย',
     'sales_taxes_summary_report' => 'รายงานสรุปภาษีขาย',
