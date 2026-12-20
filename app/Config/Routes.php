@@ -13,6 +13,7 @@ $routes->post('migrate', 'Login::migrate');
 $routes->add('no_access/index/(:segment)', 'No_access::index/$1');
 $routes->add('no_access/index/(:segment)/(:segment)', 'No_access::index/$1/$2');
 
+$routes->get('reports', 'Reports::getIndex');
 $routes->add('reports/summary_(:any)/(:any)/(:any)', 'Reports::Summary_$1/$2/$3/$4');
 $routes->add('reports/summary_expenses_categories', 'Reports::date_input_only');
 $routes->add('reports/summary_payments', 'Reports::date_input_only');
@@ -51,3 +52,11 @@ $routes->post('tables/delete-table/(:num)', 'Tables::postDeleteTable/$1');
 $routes->post('tables/change-status', 'Tables::postChangeStatus');
 $routes->post('tables/release/(:num)', 'Tables::postRelease/$1');
 $routes->post('tables/auto-arrange', 'Tables::postAutoArrange');
+
+// Cafe POS: signed receipts.
+$routes->get('cafe-receipts', 'CafeReceipts::ledger');
+$routes->post('cafe-receipts/issue/(:num)', 'CafeReceipts::issue/$1');
+$routes->get('cafe-receipts/view/(:segment)', 'CafeReceipts::detail/$1');
+$routes->post('cafe-receipts/reprint/(:segment)', 'CafeReceipts::reprint/$1');
+$routes->get('cafe-receipts/print/(:segment)', 'CafeReceipts::printCopy/$1');
+$routes->get('cafe-receipts/verify/([a-f0-9]{40})', 'CafeReceiptVerify::show/$1');

@@ -1,0 +1,144 @@
+# Run from the repository root with docker-compose.yml as the first file.
+services:
+  ospos:
+    environment:
+      CAFE_RECEIPT_SIGNING_KEY: "${CAFE_RECEIPT_SIGNING_KEY:?Set CAFE_RECEIPT_SIGNING_KEY in the local .env}"
+    volumes:
+      - type: bind
+        source: ./app/Config/Filters.php
+        target: /app/app/Config/Filters.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Config/Routes.php
+        target: /app/app/Config/Routes.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Controllers/CafeReceiptVerify.php
+        target: /app/app/Controllers/CafeReceiptVerify.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Controllers/CafeReceipts.php
+        target: /app/app/Controllers/CafeReceipts.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Database/Migrations/20261209010000_CreateCafeReceiptTables.php
+        target: /app/app/Database/Migrations/20261209010000_CreateCafeReceiptTables.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Models/CafeReceiptModel.php
+        target: /app/app/Models/CafeReceiptModel.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Services/CafeReceiptDraft.php
+        target: /app/app/Services/CafeReceiptDraft.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Services/CafeReceiptService.php
+        target: /app/app/Services/CafeReceiptService.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Services/CafeReceiptSignature.php
+        target: /app/app/Services/CafeReceiptSignature.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Views/cafe_receipts/_items.php
+        target: /app/app/Views/cafe_receipts/_items.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Views/cafe_receipts/_top.php
+        target: /app/app/Views/cafe_receipts/_top.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Views/cafe_receipts/index.php
+        target: /app/app/Views/cafe_receipts/index.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Views/cafe_receipts/issue_button.php
+        target: /app/app/Views/cafe_receipts/issue_button.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Views/cafe_receipts/print.php
+        target: /app/app/Views/cafe_receipts/print.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Views/cafe_receipts/show.php
+        target: /app/app/Views/cafe_receipts/show.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Views/cafe_receipts/verify.php
+        target: /app/app/Views/cafe_receipts/verify.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Views/sales/manage.php
+        target: /app/app/Views/sales/manage.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Views/sales/receipt.php
+        target: /app/app/Views/sales/receipt.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./public/css/cafe-smart-receipts.css
+        target: /app/public/css/cafe-smart-receipts.css
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./public/js/cafe-receipt-qr.js
+        target: /app/public/js/cafe-receipt-qr.js
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Views/sales/receipt_cafe.php
+        target: /app/app/Views/sales/receipt_cafe.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Libraries/Sale_lib.php
+        target: /app/app/Libraries/Sale_lib.php
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./app/Views/configs/receipt_config.php
+        target: /app/app/Views/configs/receipt_config.php
+        read_only: true
+        bind:
+          create_host_path: false
