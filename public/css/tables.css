@@ -146,6 +146,34 @@
     flex-wrap: wrap;
 }
 
+/* Zone Sections (used when viewing All Zones) */
+.zone-section {
+    margin-bottom: 20px;
+    min-height: 0;
+}
+
+.zone-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: #edf2f7;
+    border-bottom: 1px solid #dcdfe6;
+    font-size: 14px;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.zone-section-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4a5568;
+    background: #ffffff;
+    padding: 2px 10px;
+    border-radius: 12px;
+    border: 1px solid #cbd5e0;
+}
+
 /* Floor Plan Canvas */
 .floor-plan-wrapper {
     position: relative;
@@ -194,7 +222,7 @@
 .table-card {
     position: absolute;
     width: 180px;
-    min-height: 140px;
+    height: 170px;
     background: #ffffff;
     border-radius: 10px;
     border: 2px solid #d2d6dc;
@@ -248,21 +276,57 @@
 /* Table Shapes */
 .table-card.shape-circle {
     border-radius: 50%;
-    width: 160px;
-    height: 160px;
-    min-height: 160px;
-    justify-content: center;
+    width: 170px;
+    height: 170px;
+    min-height: 170px;
+    justify-content: space-between;
     text-align: center;
+}
+
+.table-card.shape-circle .drag-handle-bar {
+    padding: 4px 20px 2px;
+    font-size: 9px;
 }
 
 .table-card.shape-circle .table-card-header {
     border-radius: 50% 50% 0 0;
-    padding-top: 14px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 26px 5px;
+}
+
+.table-card.shape-circle .table-card-title {
+    max-width: 100%;
+    font-size: 13px;
+}
+
+.table-card.shape-circle .table-card-body {
+    padding: 4px 16px;
+    gap: 2px;
+}
+
+.table-card.shape-circle .table-status-badge {
+    margin-bottom: 2px;
+}
+
+.table-card.shape-circle .table-empty-graphic {
+    padding: 0;
+}
+
+.table-card.shape-circle .table-empty-graphic .glyphicon {
+    font-size: 22px !important;
+}
+
+.table-card.shape-circle .table-card-footer {
+    padding: 4px 24px 8px;
+    font-size: 10px;
 }
 
 .table-card.shape-rectangle {
     width: 220px;
-    min-height: 140px;
+    height: 170px;
 }
 
 /* Table Card Internals */

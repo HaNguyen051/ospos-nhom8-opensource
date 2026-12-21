@@ -86,11 +86,11 @@ class AddTableMapFieldsAndModule extends Migration
             $sampleTables = [
                 ['name' => 'Bàn 1', 'status' => 0, 'deleted' => 0, 'x_pos' => 30, 'y_pos' => 30, 'seats' => 4, 'shape' => 'square', 'zone' => 'Tầng 1'],
                 ['name' => 'Bàn 2', 'status' => 0, 'deleted' => 0, 'x_pos' => 250, 'y_pos' => 30, 'seats' => 4, 'shape' => 'square', 'zone' => 'Tầng 1'],
-                ['name' => 'Bàn 3', 'status' => 0, 'deleted' => 0, 'x_pos' => 470, 'y_pos' => 30, 'seats' => 2, 'shape' => 'circle', 'zone' => 'Tầng 1'],
+                ['name' => 'Bàn 3', 'status' => 0, 'deleted' => 0, 'x_pos' => 470, 'y_pos' => 30, 'seats' => 2, 'shape' => 'square', 'zone' => 'Tầng 1'],
                 ['name' => 'Bàn 4', 'status' => 0, 'deleted' => 0, 'x_pos' => 690, 'y_pos' => 30, 'seats' => 6, 'shape' => 'rectangle', 'zone' => 'Tầng 1'],
                 ['name' => 'Bàn 5', 'status' => 0, 'deleted' => 0, 'x_pos' => 30, 'y_pos' => 220, 'seats' => 4, 'shape' => 'square', 'zone' => 'Tầng 1'],
-                ['name' => 'Bàn 6', 'status' => 0, 'deleted' => 0, 'x_pos' => 250, 'y_pos' => 220, 'seats' => 4, 'shape' => 'circle', 'zone' => 'Tầng 1'],
-                ['name' => 'Bàn 7', 'status' => 0, 'deleted' => 0, 'x_pos' => 30, 'y_pos' => 30, 'seats' => 4, 'shape' => 'circle', 'zone' => 'Sân vườn'],
+                ['name' => 'Bàn 6', 'status' => 0, 'deleted' => 0, 'x_pos' => 250, 'y_pos' => 220, 'seats' => 4, 'shape' => 'square', 'zone' => 'Tầng 1'],
+                ['name' => 'Bàn 7', 'status' => 0, 'deleted' => 0, 'x_pos' => 30, 'y_pos' => 30, 'seats' => 4, 'shape' => 'square', 'zone' => 'Sân vườn'],
                 ['name' => 'Bàn 8', 'status' => 0, 'deleted' => 0, 'x_pos' => 250, 'y_pos' => 30, 'seats' => 4, 'shape' => 'square', 'zone' => 'Sân vườn'],
                 ['name' => 'Bàn 9', 'status' => 0, 'deleted' => 0, 'x_pos' => 470, 'y_pos' => 30, 'seats' => 6, 'shape' => 'rectangle', 'zone' => 'Sân vườn'],
             ];

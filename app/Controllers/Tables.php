@@ -25,9 +25,12 @@ class Tables extends Secure_Controller
 
     public function getIndex(): string
     {
-        $selectedZone = $this->request->getGet('zone', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? 'all';
-        $zones        = $this->dinnerTable->getZones();
-        $tablesData   = $this->dinnerTable->getActiveTablesWithSales($selectedZone);
+        $selectedZone = trim((string) ($this->request->getGet('zone') ?? 'all'));
+        if ($selectedZone === '') {
+            $selectedZone = 'all';
+        }
+        $zones      = $this->dinnerTable->getZones();
+        $tablesData = $this->dinnerTable->getActiveTablesWithSales($selectedZone);
 
         $data = [
             'controller_name' => 'tables',
@@ -42,8 +45,11 @@ class Tables extends Secure_Controller
 
     public function getTablesJson(): ResponseInterface
     {
-        $selectedZone = $this->request->getGet('zone', FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? 'all';
-        $tablesData   = $this->dinnerTable->getActiveTablesWithSales($selectedZone);
+        $selectedZone = trim((string) ($this->request->getGet('zone') ?? 'all'));
+        if ($selectedZone === '') {
+            $selectedZone = 'all';
+        }
+        $tablesData = $this->dinnerTable->getActiveTablesWithSales($selectedZone);
 
         return $this->response->setJSON([
             'success' => true,
@@ -104,10 +110,10 @@ class Tables extends Secure_Controller
     public function postSaveTable(): ResponseInterface
     {
         $dinnerTableId = (int) ($this->request->getPost('dinner_table_id', FILTER_SANITIZE_NUMBER_INT) ?? NEW_ENTRY);
-        $name          = trim((string) $this->request->getPost('name', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
-        $zone          = trim((string) $this->request->getPost('zone', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
+        $name          = strip_tags(trim((string) $this->request->getPost('name')));
+        $zone          = strip_tags(trim((string) $this->request->getPost('zone')));
         $seats         = (int) ($this->request->getPost('seats', FILTER_SANITIZE_NUMBER_INT) ?? 4);
-        $shape         = trim((string) $this->request->getPost('shape', FILTER_SANITIZE_FULL_SPECIAL_CHARS));
+        $shape         = strip_tags(trim((string) $this->request->getPost('shape')));
         $xPos          = $this->request->getPost('x_pos', FILTER_SANITIZE_NUMBER_INT);
         $yPos          = $this->request->getPost('y_pos', FILTER_SANITIZE_NUMBER_INT);
 
@@ -229,7 +235,7 @@ class Tables extends Secure_Controller
 
     public function postAutoArrange(): ResponseInterface
     {
-        $zone = $this->request->getPost('zone', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+        $zone = strip_tags(trim((string) $this->request->getPost('zone')));
         $this->dinnerTable->autoArrangePositions($zone);
 
         return $this->response->setJSON([
