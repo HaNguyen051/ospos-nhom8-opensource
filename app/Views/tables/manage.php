@@ -88,61 +88,87 @@
     <?= lang('Tables.arrange_mode_hint') ?>
 </div>
 
-<div class="floor-plan-wrapper">
-    <div id="floor_plan_canvas" class="floor-plan-canvas">
-        <?php foreach ($tables as $table): ?>
-            <?php
-            $isOccupied  = (int) $table['status'] === 1;
-            $shapeClass  = 'shape-' . esc($table['shape']);
-            $statusClass = $isOccupied ? 'status-occupied' : 'status-empty';
-            $sale        = $table['active_sale'];
-            ?>
-            <div class="table-card <?= $statusClass ?> <?= $shapeClass ?>"
-                 id="table_card_<?= $table['dinner_table_id'] ?>"
-                 data-id="<?= $table['dinner_table_id'] ?>"
-                 data-name="<?= esc($table['name']) ?>"
-                 data-status="<?= $table['status'] ?>"
-                 data-seats="<?= $table['seats'] ?>"
-                 data-shape="<?= esc($table['shape']) ?>"
-                 data-zone="<?= esc($table['zone']) ?>"
-                 style="left: <?= (int) $table['x_pos'] ?>px; top: <?= (int) $table['y_pos'] ?>px;">
-                <div class="drag-handle-bar">::: KÉO THẢ :::</div>
-                <div class="table-card-header">
-                    <span class="table-card-title"><?= esc($table['name']) ?></span>
-                    <span class="table-card-seats">
-                        <span class="glyphicon glyphicon-user"></span> <?= esc($table['seats']) ?> <?= lang('Tables.seats_unit') ?>
-                    </span>
-                </div>
-                <div class="table-card-body">
-                    <span class="table-status-badge">
-                        <?= $isOccupied ? lang('Tables.occupied') : lang('Tables.empty') ?>
-                    </span>
-                    <?php if ($isOccupied && $sale !== null): ?>
-                        <div class="table-occupied-info">
-                            <div class="table-occupied-time">
-                                <span class="glyphicon glyphicon-time"></span> <?= esc($sale['elapsed_formatted']) ?>
-                            </div>
-                            <div class="table-occupied-items">
-                                <?= esc($sale['total_items']) ?> <?= lang('Tables.items') ?>
-                            </div>
-                            <div class="table-occupied-total">
-                                <?= to_currency($sale['subtotal']) ?>
-                            </div>
-                        </div>
-                    <?php else: ?>
-                        <div class="table-empty-graphic">
-                            <span class="glyphicon glyphicon-ok-circle" style="font-size: 24px; color: #27ae60;"></span>
-                            <div style="font-size: 11px; margin-top: 4px;"><?= lang('Tables.empty') ?></div>
-                        </div>
-                    <?php endif; ?>
-                </div>
-                <div class="table-card-footer">
-                    <span class="glyphicon glyphicon-hand-up"></span> <?= lang('Tables.view_details') ?>
-                </div>
+<?php
+$groupedZones = [];
+if ($selected_zone === 'all') {
+    foreach ($tables as $table) {
+        $zoneName = ! empty($table['zone']) ? $table['zone'] : 'Tầng 1';
+        $groupedZones[$zoneName][] = $table;
+    }
+} else {
+    $groupedZones[$selected_zone] = $tables;
+}
+?>
+
+<?php foreach ($groupedZones as $zoneName => $zoneTables): ?>
+    <?php
+    $maxY = 0;
+    foreach ($zoneTables as $t) {
+        $maxY = max($maxY, (int) $t['y_pos']);
+    }
+    $canvasMinHeight = max($maxY + 210, $selected_zone === 'all' ? 240 : 620);
+    ?>
+    <div class="floor-plan-wrapper <?= $selected_zone === 'all' ? 'zone-section' : '' ?>">
+        <?php if ($selected_zone === 'all'): ?>
+            <div class="zone-section-header">
+                <span><span class="glyphicon glyphicon-map-marker"></span> <?= esc($zoneName) ?></span>
+                <span class="zone-section-count"><?= count($zoneTables) ?> <?= mb_strtolower(lang('Tables.table')) ?></span>
             </div>
-        <?php endforeach; ?>
+        <?php endif; ?>
+        <div class="floor-plan-canvas" style="min-height: <?= $canvasMinHeight ?>px;">
+            <?php foreach ($zoneTables as $table): ?>
+                <?php
+                $isOccupied  = (int) $table['status'] === 1;
+                $shapeClass  = 'shape-' . esc($table['shape']);
+                $statusClass = $isOccupied ? 'status-occupied' : 'status-empty';
+                $sale        = $table['active_sale'];
+                ?>
+                <div class="table-card <?= $statusClass ?> <?= $shapeClass ?>"
+                     id="table_card_<?= $table['dinner_table_id'] ?>"
+                     data-id="<?= $table['dinner_table_id'] ?>"
+                     data-name="<?= esc($table['name']) ?>"
+                     data-status="<?= $table['status'] ?>"
+                     data-seats="<?= $table['seats'] ?>"
+                     data-shape="<?= esc($table['shape']) ?>"
+                     data-zone="<?= esc($table['zone']) ?>"
+                     style="left: <?= (int) $table['x_pos'] ?>px; top: <?= (int) $table['y_pos'] ?>px;">
+                    <div class="drag-handle-bar">::: KÉO THẢ :::</div>
+                    <div class="table-card-header">
+                        <span class="table-card-title"><?= esc($table['name']) ?></span>
+                        <span class="table-card-seats">
+                            <span class="glyphicon glyphicon-user"></span> <?= esc($table['seats']) ?> <?= lang('Tables.seats_unit') ?>
+                        </span>
+                    </div>
+                    <div class="table-card-body">
+                        <span class="table-status-badge">
+                            <?= $isOccupied ? lang('Tables.occupied') : lang('Tables.empty') ?>
+                        </span>
+                        <?php if ($isOccupied && $sale !== null): ?>
+                            <div class="table-occupied-info">
+                                <div class="table-occupied-time">
+                                    <span class="glyphicon glyphicon-time"></span> <?= esc($sale['elapsed_formatted']) ?>
+                                </div>
+                                <div class="table-occupied-items">
+                                    <?= esc($sale['total_items']) ?> <?= lang('Tables.items') ?>
+                                </div>
+                                <div class="table-occupied-total">
+                                    <?= to_currency($sale['subtotal']) ?>
+                                </div>
+                            </div>
+                        <?php else: ?>
+                            <div class="table-empty-graphic">
+                                <span class="glyphicon glyphicon-ok-circle" style="font-size: 24px; color: #27ae60;"></span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="table-card-footer">
+                        <span class="glyphicon glyphicon-hand-up"></span> <?= lang('Tables.view_details') ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
     </div>
-</div>
+<?php endforeach; ?>
 
 <!-- Modal 1: Table Action & Order Details Modal -->
 <div class="modal fade" id="modal_table_action" tabindex="-1" role="dialog" aria-labelledby="modalTableActionLabel">
@@ -302,7 +328,7 @@ $(document).ready(function() {
 
     const initDraggables = function() {
         $(".table-card").draggable({
-            containment: "#floor_plan_canvas",
+            containment: "parent",
             grid: [10, 10],
             scroll: false,
             disabled: !isArrangeMode,

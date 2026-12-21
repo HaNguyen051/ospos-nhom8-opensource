@@ -258,24 +258,27 @@ class Dinner_table extends Model
         $emptyCount    = 0;
 
         $processedTables = [];
+        $zoneIndices     = [];
 
-        foreach ($tables as $index => $table) {
-            $tableId = (int) $table['dinner_table_id'];
-            $status  = (int) $table['status'];
+        foreach ($tables as $table) {
+            $tableId                 = (int) $table['dinner_table_id'];
+            $status                  = (int) $table['status'];
+            $tableZone               = ! empty($table['zone']) ? $table['zone'] : 'Tầng 1';
+            $zoneIndex               = $zoneIndices[$tableZone] ?? 0;
+            $zoneIndices[$tableZone] = $zoneIndex + 1;
 
             $xPos = isset($table['x_pos']) ? (int) $table['x_pos'] : 0;
             $yPos = isset($table['y_pos']) ? (int) $table['y_pos'] : 0;
 
             if ($xPos === 0 && $yPos === 0) {
-                $col  = $index % 4;
-                $row  = intdiv($index, 4);
+                $col  = $zoneIndex % 4;
+                $row  = intdiv($zoneIndex, 4);
                 $xPos = 30 + $col * 220;
-                $yPos = 30 + $row * 180;
+                $yPos = 30 + $row * 190;
             }
 
-            $seats     = isset($table['seats']) ? (int) $table['seats'] : 4;
-            $shape     = ! empty($table['shape']) ? $table['shape'] : 'square';
-            $tableZone = ! empty($table['zone']) ? $table['zone'] : 'Tầng 1';
+            $seats = isset($table['seats']) ? (int) $table['seats'] : 4;
+            $shape = ! empty($table['shape']) ? $table['shape'] : 'square';
 
             $saleData = null;
             if ($status === 1) {
@@ -380,11 +383,17 @@ class Dinner_table extends Model
 
         $tables = $builder->get()->getResultArray();
 
-        foreach ($tables as $index => $table) {
-            $col  = $index % 4;
-            $row  = intdiv($index, 4);
+        $zoneIndices = [];
+
+        foreach ($tables as $table) {
+            $tableZone               = ! empty($table['zone']) ? $table['zone'] : 'Tầng 1';
+            $zoneIndex               = $zoneIndices[$tableZone] ?? 0;
+            $zoneIndices[$tableZone] = $zoneIndex + 1;
+
+            $col  = $zoneIndex % 4;
+            $row  = intdiv($zoneIndex, 4);
             $xPos = 30 + $col * 220;
-            $yPos = 30 + $row * 180;
+            $yPos = 30 + $row * 190;
 
             $this->updatePosition((int) $table['dinner_table_id'], $xPos, $yPos);
         }
