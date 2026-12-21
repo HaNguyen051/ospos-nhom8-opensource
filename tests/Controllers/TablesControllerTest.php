@@ -41,7 +41,10 @@ final class TablesControllerTest extends CIUnitTestCase
             'number_locale'       => 'vi_VN',
             'currency_decimals'   => 0,
             'thousands_separator' => '.',
-            'dinner_table_enable' => 1,
+            'dinner_table_enable'        => 1,
+            'theme'                      => 'flatly',
+            'notify_horizontal_position' => 'right',
+            'notify_vertical_position'   => 'bottom',
         ]);
 
         $this->employeeId = $this->createEmployee(
