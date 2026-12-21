@@ -68,7 +68,7 @@ final class TablesControllerTest extends CIUnitTestCase
 
     public function testIndexRendersFloorPlanView(): void
     {
-        $result = $this->withSession(['person_id' => $this->employeeId])->get('tables');
+        $result = $this->withSession(['person_id' => $this->employeeId, 'menu_group' => 'home'])->get('tables');
 
         $result->assertStatus(200);
         $result->assertSee(lang('Tables.tables'));
